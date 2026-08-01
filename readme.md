@@ -148,7 +148,8 @@ python main.py
 
 ### WHOIS Lookup
 
-![WHOIS Lookup](assets/whoislookup1.png)(assets/whoislookup2.png)
+![WHOIS Lookup](assets/whoislookup1.png)
+![](assets/whoislookup2.png)
 
 ---
 
