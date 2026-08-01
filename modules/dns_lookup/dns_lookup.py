@@ -1,6 +1,6 @@
 from .models import DNSResult
 from dns import resolver,reversename 
-from .exceptions import DNSLookupError,DNSResolverError,DomainNotFoundError
+from .exceptions import DNSResolverError,DomainNotFoundError
 
 class DNSLookup:
     def __init__(self, hostname):

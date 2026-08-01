@@ -1,7 +1,8 @@
 from modules.port_scanner.scanner import PortScanner
 from modules.dns_lookup.dns_lookup import DNSLookup
-from cli.input import port_scanner_input, dns_lookup_input
-from cli.output import display_port_scan_result, display_dns_lookup_result
+from modules.whois_lookup.whois_lookup import WhoIsLookup
+from cli.input import port_scanner_input, dns_lookup_input, whois_lookup_input
+from cli.output import display_port_scan_result, display_dns_lookup_result, display_whois_lookup_result
 from cli.user_menu import queryTypeMenu
 from core.exceptions import Core_Exception, InvalidOption
 
@@ -23,6 +24,11 @@ def core_handler():
                 DNS_lookup = DNSLookup(host)
                 result = DNS_lookup.lookup()
                 display_dns_lookup_result(result)
+            elif choice == 3:
+                domain_name = whois_lookup_input()
+                whoislookup = WhoIsLookup(domain_name)
+                result = whoislookup.lookup()
+                display_whois_lookup_result(result)
 
             elif choice == 0:
                 print("Exiting...")

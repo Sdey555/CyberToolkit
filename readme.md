@@ -1,5 +1,5 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Version](https://img.shields.io/badge/version-v1.3.0-brightgreen)
+![Version](https://img.shields.io/badge/version-v1.4.0-brightgreen)
 ![Status](https://img.shields.io/badge/status-Active-success)
 ![Purpose](https://img.shields.io/badge/Purpose-Educational-orange)
 # 🛡️ CyberToolkit
@@ -45,6 +45,26 @@ Additional features:
 - Reverse DNS lookup
 - Object-oriented modular design
 
+### 🌍 WHOIS Lookup
+
+Retrieve WHOIS information for registered domains.
+
+Features:
+
+- Domain validation
+- Registrar information
+- Registrar URL
+- WHOIS server
+- Creation / Expiration / Updated dates
+- Domain status
+- Name servers
+- Country
+- Organization
+- DNSSEC status
+- Abuse / contact email extraction
+- Lookup timing
+- Custom exception handling
+
 ---
 
 ## 📂 Project Structure
@@ -69,8 +89,13 @@ CyberToolkit/
 │   │   ├── services.py
 │   │   └── exceptions.py
 │   │
-│   └── dns_lookup/
-│       ├── dns_lookup.py
+│   ├── dns_lookup/
+│   │   ├── dns_lookup.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   │
+│   └── whois_lookup/
+│       ├── whois_lookup.py
 │       ├── models.py
 │       └── exceptions.py
 │
@@ -111,15 +136,19 @@ python main.py
 
 ### Main Menu
 
-![Main Menu](assests/menu.png)
+![Main Menu](assets/menu.png)
 
 ### Port Scanner
 
-![Port Scanner](assests/port_scanner.png)
+![Port Scanner](assets/port_scanner.png)
 
 ### DNS Lookup
 
-![DNS Lookup](assests/dns_lookup.png)
+![DNS Lookup](assets/dns_lookup.png)
+
+### WHOIS Lookup
+
+![WHOIS Lookup](assets/whoislookup1.png)(assets/whoislookup2.png)
 
 ---
 
@@ -128,6 +157,7 @@ python main.py
 - Python 3
 - socket
 - dnspython
+- python-whois
 - concurrent.futures
 - dataclasses
 - Object-Oriented Programming (OOP)
@@ -147,6 +177,7 @@ This project is helping me learn:
 - Exception Handling
 - Multithreading
 - DNS Protocol
+- WHOIS Protocol
 - Clean Code Practices
 - Git Workflow & Versioning
 
@@ -154,14 +185,14 @@ This project is helping me learn:
 
 ## 🚧 Roadmap
 
-### Completed
+## ✅ Completed
 
-- ✅ Multithreaded TCP Port Scanner
-- ✅ DNS Lookup Module
+- Multithreaded TCP Port Scanner
+- DNS Lookup Module
+- WHOIS Lookup Module
 
 ### Planned
 
-- 🔜 WHOIS Lookup
 - 🔜 SSL Certificate Inspector
 - 🔜 Ping Utility
 - 🔜 Traceroute

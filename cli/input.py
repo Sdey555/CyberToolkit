@@ -11,3 +11,7 @@ def port_scanner_input():
 def dns_lookup_input():
     host = input("Enter hostname or IP: ")
     return host
+
+def whois_lookup_input():
+    domain_name = input("Enter domain name: ")
+    return domain_name
