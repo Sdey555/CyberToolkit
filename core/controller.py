@@ -1,8 +1,15 @@
 from modules.port_scanner.scanner import PortScanner
 from modules.dns_lookup.dns_lookup import DNSLookup
 from modules.whois_lookup.whois_lookup import WhoIsLookup
-from cli.input import port_scanner_input, dns_lookup_input, whois_lookup_input
-from cli.output import display_port_scan_result, display_dns_lookup_result, display_whois_lookup_result
+from modules.ssl_inspect.ssl_inspector import SSLInspection
+from cli.input import (port_scanner_input,
+                        dns_lookup_input,
+                        whois_lookup_input,
+                        ssl_inspection_input)       
+from cli.output import (display_port_scan_result,
+                        display_dns_lookup_result,
+                        display_whois_lookup_result,
+                        display_ssl_inspection_result)
 from cli.user_menu import queryTypeMenu
 from core.exceptions import Core_Exception, InvalidOption
 
@@ -29,6 +36,11 @@ def core_handler():
                 whoislookup = WhoIsLookup(domain_name)
                 result = whoislookup.lookup()
                 display_whois_lookup_result(result)
+            elif choice == 4:
+                url = ssl_inspection_input()
+                sslInspection = SSLInspection(url)
+                result = sslInspection.inspect()
+                display_ssl_inspection_result(result)
 
             elif choice == 0:
                 print("Exiting...")

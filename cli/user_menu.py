@@ -2,10 +2,11 @@ from core.exceptions import InvalidOption
 def queryTypeMenu():
     options = {1:'Port Scanner',
                2:'DNS Lookup',
-               3:'WHOIS Lookup'}
+               3:'WHOIS Lookup',
+               4:'SSL Inspection'}
 
     print("="*40)
-    print(" "*10,"CyberToolkit v1.4")
+    print(" "*10,"CyberToolkit v1.5")
     print(" "*5,"A Python Cybersecurity Tool")
     print("="*40)
     print("\n")

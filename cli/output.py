@@ -4,7 +4,6 @@ def display_port_scan_result(scan_result):
     print(" "*7,"Port Scan Summary")
     print("="*40)
 
-    # print("\n----------------------------")
     print(f"\nTarget: {scan_result.stats.target}\nResolved IP: {scan_result.stats.resolved_ip}")
     print("\n-----------------------------------------------------")
     print(f"\nPorts scanned: {scan_result.stats.port_count}"
@@ -25,7 +24,6 @@ def display_port_scan_result(scan_result):
             
 def display_section(record_type, records):
     if not records:
-        # print("None")
         return
     print(f"\n{record_type}")
     print("-----------------")
@@ -78,4 +76,24 @@ def display_whois_lookup_result(whois_lookup_result):
     print(f"WHOIS Lookup completed in: {whois_lookup_result.timetaken:.2f} s")
     print("="*40,"\n")
 
+def display_ssl_inspection_result(ssl_result):
+    print("="*40)
+    print(" "*7,"SSL Inspection Summary")
+    print("="*40)
+
+    display_section("Hostname: ", ssl_result.hostname)
+    display_section("Version: ", ssl_result.version)
+    display_section("Serial No.: ", ssl_result.serial_no)
+    display_section("Certificate Signature Algorithm: ", ssl_result.signature_algorithm)
     
+    display_section("Issuer: ", ssl_result.issuer)
+    display_section("Issued on: ", ssl_result.issued_on)
+    display_section("Expires on: ", ssl_result.expires_on)
+    display_section("Days remaining to expire: ", ssl_result.days_remaining)
+    display_section("Subject: ",ssl_result.subject)
+
+    display_section("SAN: ", ssl_result.san)
+
+    print("="*40)
+    print(f"SSL Inspection completed in: {ssl_result.inspection_time:.2f} s")
+    print("="*40,"\n")

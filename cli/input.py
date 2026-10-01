@@ -15,3 +15,7 @@ def dns_lookup_input():
 def whois_lookup_input():
     domain_name = input("Enter domain name: ")
     return domain_name
+
+def ssl_inspection_input():
+    url = input("Enter target url: ")
+    return url

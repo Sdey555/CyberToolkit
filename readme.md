@@ -1,18 +1,23 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Version](https://img.shields.io/badge/version-v1.4.0-brightgreen)
+![Version](https://img.shields.io/badge/version-v1.5.0-brightgreen)
 ![Status](https://img.shields.io/badge/status-Active-success)
 ![Purpose](https://img.shields.io/badge/Purpose-Educational-orange)
+
 # 🛡️ CyberToolkit
 
 CyberToolkit is a modular cybersecurity toolkit written in Python. The project is built to learn networking, cybersecurity, and software engineering by implementing practical security tools from scratch.
 
-Each module is developed incrementally with a focus on clean architecture, object-oriented design, and reusable components.
+Each module is developed incrementally with a focus on clean architecture, object-oriented design, reusable components, and proper exception handling.
 
 ---
 
 ## ✨ Current Features
 
 ### 🔍 Port Scanner
+
+A multithreaded TCP port scanner with service and banner detection capabilities.
+
+Features:
 
 - TCP Connect Scan
 - Scan custom port ranges
@@ -27,6 +32,8 @@ Each module is developed incrementally with a focus on clean architecture, objec
 - Port latency measurement
 - Scan statistics
 - Custom exception handling
+
+---
 
 ### 🌐 DNS Lookup
 
@@ -44,6 +51,8 @@ Additional features:
 - Custom DNS exception handling
 - Reverse DNS lookup
 - Object-oriented modular design
+
+---
 
 ### 🌍 WHOIS Lookup
 
@@ -64,6 +73,48 @@ Features:
 - Abuse / contact email extraction
 - Lookup timing
 - Custom exception handling
+
+---
+
+### 🔐 SSL Certificate Inspector
+
+Inspect SSL/TLS certificates presented by HTTPS servers.
+
+Features:
+
+- HTTPS hostname and URL support
+- Custom HTTPS port support
+- Hostname validation
+- IP address rejection
+- TLS connection using SNI
+- Certificate retrieval
+- Certificate subject and issuer
+- Certificate validity dates
+- Days remaining until expiration
+- Certificate serial number
+- Certificate version
+- Certificate signature algorithm
+- Public key algorithm
+- Subject Alternative Names (SAN)
+- Inspection timing
+- Custom exception handling
+
+#### Supported Input Examples
+
+```text
+github.com
+www.github.com
+https://github.com
+https://github.com/login
+github.com:443
+https://github.com:8443
+```
+
+The default HTTPS port `443` is used when no port is specified.
+
+> **SSL Inspection Scope**
+>
+> The SSL Inspector currently retrieves and analyzes the leaf certificate presented by the HTTPS server. Full certificate-chain inspection and advanced trust-path validation are outside the current scope.
 
 ---
 
@@ -94,8 +145,13 @@ CyberToolkit/
 │   │   ├── models.py
 │   │   └── exceptions.py
 │   │
-│   └── whois_lookup/
-│       ├── whois_lookup.py
+│   ├── whois_lookup/
+│   │   ├── whois_lookup.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   │
+│   └── ssl_inspect/
+│       ├── ssl_inspector.py
 │       ├── models.py
 │       └── exceptions.py
 │
@@ -111,11 +167,37 @@ CyberToolkit/
 
 ## 🚀 Getting Started
 
+### Requirements
+
+- Python 3.11+
+- pip
+- Internet connection for network-based tools
+
 ### Clone the repository
 
 ```bash
 git clone https://github.com/Sdey555/CyberToolkit.git
 cd CyberToolkit
+```
+
+### Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the virtual environment.
+
+#### Windows
+
+```powershell
+.venv\Scripts\activate
+```
+
+#### Linux / macOS
+
+```bash
+source .venv/bin/activate
 ```
 
 ### Install dependencies
@@ -149,18 +231,26 @@ python main.py
 ### WHOIS Lookup
 
 ![WHOIS Lookup](assets/whoislookup1.png)
+
 ![](assets/whoislookup2.png)
+
+### SSL Inspection
+
+![SSL Inspection](assets/ssl_inspect1.png)
+![](assets/ssl_inspect2.png)
 
 ---
 
 ## 🛠️ Technologies Used
 
 - Python 3
-- socket
-- dnspython
-- python-whois
-- concurrent.futures
-- dataclasses
+- `socket`
+- `ssl`
+- `cryptography`
+- `dnspython`
+- `python-whois`
+- `concurrent.futures`
+- `dataclasses`
 - Object-Oriented Programming (OOP)
 - Git & GitHub
 
@@ -179,6 +269,8 @@ This project is helping me learn:
 - Multithreading
 - DNS Protocol
 - WHOIS Protocol
+- TLS / SSL Fundamentals
+- X.509 Certificates
 - Clean Code Practices
 - Git Workflow & Versioning
 
@@ -191,13 +283,13 @@ This project is helping me learn:
 - Multithreaded TCP Port Scanner
 - DNS Lookup Module
 - WHOIS Lookup Module
+- SSL Certificate Inspector
 
 ### Planned
 
-- 🔜 SSL Certificate Inspector
+- 🔜 HTTP Header Analyzer
 - 🔜 Ping Utility
 - 🔜 Traceroute
-- 🔜 HTTP Header Analyzer
 - 🔜 Hash Utilities
 - 🔜 Password Utilities
 
