@@ -22,3 +22,6 @@ class HostResolutionError(PortScannerError):
 
 class InvalidOption(PortScannerError):
     def __init__(self): super().__init__("Invalid Option")
+
+class OutOfBoundPortNumber(PortScannerError):
+    def __init__(self): super().__init__("Port number must be within 1 to 65535!")

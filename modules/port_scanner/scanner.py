@@ -64,6 +64,8 @@ class PortScanner:
     
     def scan_range(self,target_ip:str,start_port:int,end_port:int) -> list[models.PortInfo]:
         if start_port > end_port: raise exceptions.ErrorPortOrdering(start_port,end_port)
+        if (start_port < 1 or start_port > 65535 or
+            end_port < 1 or end_port > 65535): raise exceptions.OutOfBoundPortNumber()
         ports=range(start_port,end_port+1)
         return self.scan_ports(target_ip,ports)
 
