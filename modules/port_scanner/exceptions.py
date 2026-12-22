@@ -1,5 +1,5 @@
-from core.exceptions import Core_Exception
-class PortScannerError(Core_Exception):
+from core.exceptions import CoreException
+class PortScannerError(CoreException):
     pass
 class RequestTimeout(PortScannerError):
     pass

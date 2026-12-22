@@ -1,6 +1,6 @@
-from core.exceptions import Core_Exception
+from core.exceptions import CoreException
 
-class SslInspectionError(Core_Exception):
+class SslInspectionError(CoreException):
     pass
 
 class DomainNotFoundError(SslInspectionError):

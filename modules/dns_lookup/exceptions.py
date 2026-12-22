@@ -1,5 +1,5 @@
-from core.exceptions import Core_Exception
-class DNSLookupError(Core_Exception):
+from core.exceptions import CoreException
+class DNSLookupError(CoreException):
     def __init__(self,*args):
         super().__init__(*args)
 

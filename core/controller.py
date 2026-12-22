@@ -11,7 +11,7 @@ from cli.output import (display_port_scan_result,
                         display_whois_lookup_result,
                         display_ssl_inspection_result)
 from cli.user_menu import queryTypeMenu
-from core.exceptions import Core_Exception, InvalidOption
+from core.exceptions import CoreException, InvalidOption
 
 def core_handler():
     while(True):
@@ -47,5 +47,5 @@ def core_handler():
                 break
             else:
                 raise InvalidOption
-        except Core_Exception as e:
+        except CoreException as e:
             print(e)

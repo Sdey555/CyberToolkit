@@ -1,6 +1,6 @@
-from core.exceptions import Core_Exception
+from core.exceptions import CoreException
 
-class WhoIsLookUpError(Core_Exception):
+class WhoIsLookUpError(CoreException):
     def __init__(self, *args):
         super().__init__(*args)
 
