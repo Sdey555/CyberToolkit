@@ -9,7 +9,7 @@ def queryTypeMenu():
                7:'Traceroute Utility'}
 
     print("="*40)
-    print(" "*10,"CyberToolkit v1.5")
+    print(" "*10,"CyberToolkit v1.6")
     print(" "*5,"A Python Cybersecurity Tool")
     print("="*40)
     print("\n")
