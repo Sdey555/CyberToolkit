@@ -1,11 +1,11 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Version](https://img.shields.io/badge/version-v1.5.0-brightgreen)
+![Version](https://img.shields.io/badge/version-v1.6.0-brightgreen)
 ![Status](https://img.shields.io/badge/status-Active-success)
 ![Purpose](https://img.shields.io/badge/Purpose-Educational-orange)
 
 # 🛡️ CyberToolkit
 
-CyberToolkit is a modular cybersecurity toolkit written in Python. The project is built to learn networking, cybersecurity, and software engineering by implementing practical security tools from scratch.
+CyberToolkit is a modular cybersecurity toolkit written in Python. The project is built to learn networking, cybersecurity, and software engineering by developing practical security tools using Python libraries and native system utilities.
 
 Each module is developed incrementally with a focus on clean architecture, object-oriented design, reusable components, and proper exception handling.
 
@@ -118,6 +118,55 @@ The default HTTPS port `443` is used when no port is specified.
 
 ---
 
+### 🌐 HTTP Header Analyzer
+
+Inspect HTTP responses and selected security-related headers.
+
+Features:
+
+- HTTP and HTTPS URL support (HTTPS by default)
+- HTTP status code and response header inspection
+- Security header presence and basic value checks
+- HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy analysis
+- Cookie security attributes: Secure, HttpOnly and SameSite
+- Redirect history and final URL
+- Response timing and custom exception handling
+
+> Header checks are informational and do not constitute a comprehensive vulnerability assessment.
+
+---
+
+### 📡 Ping Utility
+
+Measure IPv4 host reachability and round-trip latency using native system commands.
+
+Features:
+
+- Hostname resolution
+- Configurable packet count and timeout
+- Sent and received packet counts and packet loss
+- Minimum, average and maximum round-trip latency
+- Structured results and custom exception handling
+
+---
+
+### 🗺️ Traceroute Utility
+
+Discover IPv4 network paths using native system traceroute commands.
+
+Features:
+
+- Hostname resolution
+- Configurable maximum hops and probe timeout
+- Per-hop router IP addresses and individual probe latencies
+- Timed-out probe reporting
+- Destination detection and total execution time
+- Structured results and custom exception handling
+
+> Missing hop responses do not necessarily indicate an offline destination. Windows sub-millisecond readings are represented by an approximate 0.5 ms value.
+
+---
+
 ## 📂 Project Structure
 
 ```text
@@ -150,8 +199,24 @@ CyberToolkit/
 │   │   ├── models.py
 │   │   └── exceptions.py
 │   │
-│   └── ssl_inspect/
-│       ├── ssl_inspector.py
+│   ├── ssl_inspect/
+│   │   ├── ssl_inspector.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   │
+│   ├── http_analyzer/
+│   │   ├── http_analyzer.py
+│   │   ├── security_headers.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   │
+│   ├── ping/
+│   │   ├── ping.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   │
+│   └── traceroute/
+│       ├── traceroute.py
 │       ├── models.py
 │       └── exceptions.py
 │
@@ -172,6 +237,18 @@ CyberToolkit/
 - Python 3.11+
 - pip
 - Internet connection for network-based tools
+
+### Platform Support
+
+- Windows: tested through v1.6.
+- Linux: Ping and Traceroute implementations are included; runtime testing is pending. The `ping` and `traceroute` commands must be installed.
+- macOS: not currently supported by the Ping and Traceroute modules.
+
+On Fedora, install missing native utilities if necessary:
+
+```bash
+sudo dnf install iputils traceroute
+```
 
 ### Clone the repository
 
@@ -194,7 +271,7 @@ Activate the virtual environment.
 .venv\Scripts\activate
 ```
 
-#### Linux / macOS
+#### Linux
 
 ```bash
 source .venv/bin/activate
@@ -239,6 +316,10 @@ python main.py
 ![SSL Inspection](assets/ssl_inspect1.png)
 ![](assets/ssl_inspect2.png)
 
+### HTTP Header Analyzer, Ping and Traceroute
+
+Screenshots for the v1.6 modules will be added when available.
+
 ---
 
 ## 🛠️ Technologies Used
@@ -249,6 +330,10 @@ python main.py
 - `cryptography`
 - `dnspython`
 - `python-whois`
+- `requests`
+- `subprocess`
+- `re`
+- `ipaddress`
 - `concurrent.futures`
 - `dataclasses`
 - Object-Oriented Programming (OOP)
@@ -271,6 +356,9 @@ This project is helping me learn:
 - WHOIS Protocol
 - TLS / SSL Fundamentals
 - X.509 Certificates
+- HTTP Security Headers and Cookie Attributes
+- ICMP, Round-Trip Latency and TTL-based Route Discovery
+- Cross-platform Command Execution
 - Clean Code Practices
 - Git Workflow & Versioning
 
@@ -278,20 +366,24 @@ This project is helping me learn:
 
 ## 🚧 Roadmap
 
-## ✅ Completed
+### ✅ Completed
 
 - Multithreaded TCP Port Scanner
 - DNS Lookup Module
 - WHOIS Lookup Module
 - SSL Certificate Inspector
+- HTTP Header Analyzer
+- Ping Utility
+- Traceroute Utility
 
 ### Planned
 
-- 🔜 HTTP Header Analyzer
-- 🔜 Ping Utility
-- 🔜 Traceroute
-- 🔜 Hash Utilities
-- 🔜 Password Utilities
+- 🔜 Hash Generation and Verification
+- 🔜 Password Generation and Strength Analysis
+- 🔜 Unified Reconnaissance
+- 🔜 JSON Export
+- 🔜 Automated Tests and Linux Runtime Verification
+- 🔜 Custom Parallel Traceroute Engine (future release)
 
 ---
 
