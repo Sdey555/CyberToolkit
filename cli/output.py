@@ -13,6 +13,9 @@ from modules.ssl_inspect.models import SSLResult
 from modules.http_analyzer.models import HTTPResult
 from modules.ping.models import PingResult
 from modules.traceroute.models import TracerouteResult
+from modules.password_utility.models import PasswordGenerationResult
+from modules.password_utility.models import PasswordStrengthResult
+
 
 
 def safe_text(value: object) -> str:
@@ -289,3 +292,59 @@ def display_hash_verification_result(
         print("\nHash verification successful.")
     else:
         print("\nHash verification failed.")
+
+def display_password_generation(
+    result: PasswordGenerationResult
+) -> None:
+
+    print("\n========== Generated Passwords ==========\n")
+
+    for index, password in enumerate(result.passwords, start=1):
+        print(f"{index:>3}. {password}")
+
+    print("\n--------------- Summary ----------------")
+    print(f"Password length : {result.length}")
+    print(f"Password count  : {result.count}")
+    print(f"Character pool  : {result.pool_size}")
+    print(f"Generation time : {result.total_time * 1000:.3f} ms")
+    print("----------------------------------------")
+
+def display_password_strength(
+    result: PasswordStrengthResult
+) -> None:
+
+    print("\n========== Password Strength Analysis ==========\n")
+
+    print(f"Password length   : {result.length}")
+    print(f"Uppercase letters : {'Yes' if result.uppercase else 'No'}")
+    print(f"Lowercase letters : {'Yes' if result.lowercase else 'No'}")
+    print(f"Digits            : {'Yes' if result.digits else 'No'}")
+    print(f"Special characters: {'Yes' if result.special else 'No'}")
+    print(f"Character pool    : {result.pool_size}")
+    print(f"Estimated entropy : {result.estimated_entropy:.2f} bits")
+
+    filled = result.score // 5
+    bar = "#" * filled + "-" * (20 - filled)
+
+    print(f"\nStrength score    : [{bar}] {result.score}/100")
+    print(f"Classification    : {result.strength}")
+
+    print("\n---------------- Warnings ----------------")
+
+    if result.warnings:
+        for warning in result.warnings:
+            print(f"[!] {warning}")
+    else:
+        print("No obvious weaknesses detected.")
+
+    print("\n--------------- Suggestions --------------")
+
+    if result.suggestions:
+        for suggestion in result.suggestions:
+            print(f"[*] {suggestion}")
+    else:
+        print("No additional suggestions.")
+
+    print(f"\nAnalysis time: {result.total_time * 1000:.3f} ms")
+    print("Note: Strength and entropy are heuristic estimates.")
+    print("------------------------------------------")

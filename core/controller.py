@@ -12,7 +12,7 @@ from modules.traceroute.models import TracerouteResult
 from modules.hash_utility.models import HashResult, HashVerificationResult
 from cli import input as prompts
 from cli import output as display
-from cli.user_menu import query_type_menu
+from cli.user_menu import query_type_menu, password_utility_menu
 from core.exceptions import CoreException, InvalidOption
 from core.reporting import export_result, ReportError
 from modules.port_scanner.scanner import PortScanner
@@ -23,6 +23,8 @@ from modules.http_analyzer.http_analyzer import HTTPAnalyzer
 from modules.ping.ping import Ping
 from modules.traceroute.traceroute import Traceroute
 from modules.hash_utility.hash_utility import HashUtility
+from modules.password_utility.generator import PasswordGenerator
+from modules.password_utility.strength_analyzer import PasswordStrengthAnalyzer
 
 
 def handle_port_scan() -> ScanResult:
@@ -91,6 +93,39 @@ def handle_hash() -> HashResult | HashVerificationResult | None:
         display.display_hash_verification_result(result)
     return result
 
+def handle_password_utility() -> None:
+
+    while True:
+
+        password_utility_menu()
+
+        choice = input("Enter your choice: ").strip()
+
+        match choice:
+
+            case "1":
+                config = prompts.get_password_generator_input()
+                generator = PasswordGenerator(config)
+                result = generator.generate()
+
+                display.display_password_generation(result)
+
+            case "2":
+                password = prompts.get_password_strength_input()
+
+                analyzer = PasswordStrengthAnalyzer()
+                result = analyzer.analyze(password)
+
+                del password
+
+                display.display_password_strength(result)
+
+            case "0":
+                return
+
+            case _:
+                raise InvalidOption("Invalid password utility option.")
+
 
 @dataclass(frozen=True)
 class MenuEntry:
@@ -107,6 +142,7 @@ MODULES = {
     6: MenuEntry("Ping Utility", handle_ping),
     7: MenuEntry("Traceroute Utility", handle_traceroute),
     8: MenuEntry("Hash Utility", handle_hash),
+    10:MenuEntry("Password Utility", handle_password_utility)
 }
 EXPORT_OPTION = 9
 
@@ -116,6 +152,7 @@ def core_handler() -> None:
     last_module = ""
     options = {number: entry.name for number, entry in MODULES.items()}
     options[EXPORT_OPTION] = "Export last result (JSON)"
+    options = dict(sorted(options.items()))
     while True:
         try:
             choice = query_type_menu(options)

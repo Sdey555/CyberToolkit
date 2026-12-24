@@ -1,5 +1,7 @@
 from core.exceptions import InputError, InvalidOption
 from modules.hash_utility.hash_utility import HashUtility
+from modules.password_utility.models import PasswordConfig
+from getpass import getpass
 
 
 def get_integer(prompt: str, default: int | None = None) -> int:
@@ -75,3 +77,47 @@ def get_hash_parameters(operation: int) -> tuple[str, str, str | None]:
         raise InvalidOption("Invalid hash operation.")
     expected_hash = input("Enter expected hash: ") if operation in (3, 4) else None
     return algorithm, source, expected_hash
+
+def get_password_generator_input() -> PasswordConfig:
+
+    try:
+        length = int(input("Password length [16]: ") or "16")
+        count = int(input("Number of passwords [1]: ") or "1")
+
+    except ValueError as e:
+        raise InputError(
+            "Length and count must be integers."
+        ) from e
+
+    uppercase = input(
+        "Include uppercase letters? [Y/n]: "
+    ).strip().lower() != "n"
+
+    lowercase = input(
+        "Include lowercase letters? [Y/n]: "
+    ).strip().lower() != "n"
+
+    digits = input(
+        "Include digits? [Y/n]: "
+    ).strip().lower() != "n"
+
+    special = input(
+        "Include special characters? [Y/n]: "
+    ).strip().lower() != "n"
+
+    exclude_ambiguous = input(
+        "Exclude ambiguous characters? [y/N]: "
+    ).strip().lower() == "y"
+
+    return PasswordConfig(
+        length=length,
+        count=count,
+        uppercase=uppercase,
+        lowercase=lowercase,
+        digits=digits,
+        special=special,
+        exclude_ambiguous=exclude_ambiguous
+    )
+
+def get_password_strength_input() -> str:
+    return getpass("Enter password to analyze: ")
