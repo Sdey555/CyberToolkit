@@ -27,3 +27,6 @@ def whois_lookup_input():
 def ssl_inspection_input():
     url = input("Enter target url: ")
     return url
+
+def get_http_input():
+    return input("Enter URL or hostname: ").strip()

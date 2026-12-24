@@ -2,14 +2,18 @@ from modules.port_scanner.scanner import PortScanner
 from modules.dns_lookup.dns_lookup import DNSLookup
 from modules.whois_lookup.whois_lookup import WhoIsLookup
 from modules.ssl_inspect.ssl_inspector import SSLInspection
+from modules.http_analyzer.http_analyzer import HTTPAnalyzer
+# from modules.http_analyzer.exceptions import HTTPAnalyzerError
 from cli.input import (port_scanner_input,
                         dns_lookup_input,
                         whois_lookup_input,
-                        ssl_inspection_input)       
+                        ssl_inspection_input,
+                        get_http_input)       
 from cli.output import (display_port_scan_result,
                         display_dns_lookup_result,
                         display_whois_lookup_result,
-                        display_ssl_inspection_result)
+                        display_ssl_inspection_result,
+                        show_http_result)
 from cli.user_menu import queryTypeMenu
 from core.exceptions import CoreException, InvalidOption
 
@@ -41,6 +45,12 @@ def core_handler():
                 sslInspection = SSLInspection(url)
                 result = sslInspection.inspect()
                 display_ssl_inspection_result(result)
+
+            elif choice == 5:
+                target = get_http_input()
+                analyzer = HTTPAnalyzer()
+                result = analyzer.analyze(target)
+                show_http_result(result)
 
             elif choice == 0:
                 print("Exiting...")

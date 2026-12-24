@@ -97,3 +97,57 @@ def display_ssl_inspection_result(ssl_result):
     print("="*40)
     print(f"SSL Inspection completed in: {ssl_result.inspection_time:.2f} s")
     print("="*40,"\n")
+
+def show_http_result(result) -> None:
+
+    print("\n========== HTTP ANALYSIS ==========")
+
+    print(f"Target        : {result.target}")
+    print(f"Final URL     : {result.final_url}")
+    print(f"Status        : {result.status_code} {result.reason}")
+    print(f"Server        : {result.headers.get('server', 'Unknown')}")
+    print(f"Response Time : {result.response_time:.2f} ms")
+    print(f"Redirect Count: {result.redirect_count}")
+
+    print("\n========== RESPONSE HEADERS ==========")
+
+    for name, value in result.headers.items():
+        print(f"{name}: {value}")
+
+    print("\n========== SECURITY HEADERS ==========")
+
+    for header in result.security_headers:
+        print(f"{header.name:<30} {header.status:<12}")
+
+    print("\n========== COOKIE ANALYSIS ==========")
+
+    if not result.cookies:
+        print("No cookies found.")
+    else:
+        print(
+            f"{'Name':<25}"
+            f"{'Secure':<10}"
+            f"{'HttpOnly':<12}"
+            f"{'SameSite':<12}"
+        )
+
+        print("-" * 59)
+
+        for cookie in result.cookies:
+            print(
+                f"{cookie.name:<25}"
+                f"{'Yes' if cookie.secure else 'No':<10}"
+                f"{'Yes' if cookie.http_only else 'No':<12}"
+                f"{cookie.same_site or 'Not set':<12}"
+            )
+
+    print("\n========== REDIRECT CHAIN ==========")
+
+    if not result.redirects:
+        print("No redirects detected.")
+    else:
+        for redirect in result.redirects:
+            print(f"[{redirect.status_code}] {redirect.url}")
+            print(f"    -> {redirect.location}")
+
+        print(f"[{result.status_code}] {result.final_url}")
