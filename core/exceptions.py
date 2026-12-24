@@ -1,11 +1,11 @@
 class CoreException(Exception):
-    pass
+    """Base exception for expected toolkit errors."""
+
 
 class InvalidOption(CoreException):
-    def __init__(self):
-        super().__init__(
-            "You have entered invalid option! Please try again."
-        )
+    def __init__(self, message: str = "Invalid option. Please try again."):
+        super().__init__(message)
+
 
 class InputError(CoreException):
-    pass
+    """CLI numeric input could not be converted."""

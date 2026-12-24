@@ -1,81 +1,98 @@
+import math
 import socket
-from modules.port_scanner import exceptions
-from modules.port_scanner.services import COMMON_PORTS
-import modules.port_scanner.models as models
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
 from collections.abc import Iterable
-from modules.port_scanner.banner import BannerGrabber
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from . import exceptions, models
+from .banner import BannerGrabber
+from .services import COMMON_PORTS
+
 
 class PortScanner:
-    def __init__(self,hostname:str,timeout:float=1,max_workers:int=100):
-        self.hostname=hostname
-        self.open_ports: list[models.PortInfo] = []
-        self.timeout=timeout
-        self.max_workers=max_workers
-        self.scan_stats = models.ScanStats(self.hostname,None,0,0,0.0)
+    def __init__(self, hostname: str, timeout: float = 1, max_workers: int = 100):
+        if not isinstance(hostname, str) or not hostname.strip():
+            raise exceptions.PortScannerError("Hostname cannot be empty.")
+        if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:
+            raise exceptions.PortScannerError("Timeout must be a positive finite number.")
+        if type(max_workers) is not int or max_workers < 1:
+            raise exceptions.PortScannerError("Worker count must be a positive integer.")
+        self.hostname = hostname.strip()
+        self.timeout = timeout
+        self.max_workers = max_workers
+        self.reset()
 
     def resolve_hostname(self) -> str:
         try:
             return socket.gethostbyname(self.hostname)
-        except socket.gaierror:
-            raise exceptions.HostResolutionError(self.hostname)
-        
-    def reset(self):
-        self.scan_stats.target = self.hostname
-        self.scan_stats.open_port_count=0
-        self.scan_stats.port_count=0
-        self.scan_stats.total_time=0.0
-        self.open_ports.clear()
-    
-    def scan_port(self,ip:str, port:int) -> models.PortInfo | None:
-        start_time = time.perf_counter()
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as skt:
-            skt.settimeout(self.timeout)
-        
-            result = skt.connect_ex((ip,port))
-            end_time = time.perf_counter()
-            if result==0:
-                return models.PortInfo(port=port,
-                                service=COMMON_PORTS.get(port,"unknown"),
-                                status="OPEN",
-                                latency=(end_time-start_time))
-            else:
-                return None
+        except (OSError, UnicodeError) as exc:
+            raise exceptions.HostResolutionError(self.hostname) from exc
 
-    def scan_ports(self,ip:str,ports:Iterable[int]) -> list[models.PortInfo]:
+    def reset(self) -> None:
+        # New objects keep previously returned results intact.
+        self.open_ports: list[models.PortInfo] = []
+        self.scan_stats = models.ScanStats(self.hostname, None, 0, 0, 0.0)
+
+    @staticmethod
+    def _validate_port(port: int) -> None:
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise exceptions.OutOfBoundPortNumber()
+
+    def scan_port(self, ip: str, port: int) -> models.PortInfo | None:
+        self._validate_port(port)
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(self.timeout)
+                start = time.perf_counter()
+                result = sock.connect_ex((ip, port))
+                latency = time.perf_counter() - start
+        except OSError as exc:
+            raise exceptions.PortScannerError(f"TCP connection check failed: {exc}") from exc
+        if result == 0:
+            return models.PortInfo(port, COMMON_PORTS.get(port, "unknown"), "OPEN", latency=latency)
+        return None
+
+    def scan_ports(self, ip: str, ports: Iterable[int]) -> list[models.PortInfo]:
+        ports = list(ports)
+        for port in ports:
+            self._validate_port(port)
         self.reset()
-        self.scan_stats.port_count=len(ports)
-        start_time = time.perf_counter()
-        
-        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-            futures = {executor.submit(self.scan_port,ip,port) for port in ports}
-        for future in as_completed(futures):
-            port_info = future.result()
-            if port_info:
-                self.scan_stats.open_port_count+=1
-                grabber = BannerGrabber(self.hostname,self.timeout)
-                port_info.banner = grabber.grab_banner(ip,port_info)
-                self.open_ports.append(port_info)
-        end_time = time.perf_counter()
-        self.scan_stats.total_time = (end_time-start_time)
-        self.open_ports.sort(key=lambda port_info: port_info.port)
-        return self.open_ports
-    
-    def scan_range(self,target_ip:str,start_port:int,end_port:int) -> list[models.PortInfo]:
-        if start_port > end_port: raise exceptions.ErrorPortOrdering(start_port,end_port)
-        if (start_port < 1 or start_port > 65535 or
-            end_port < 1 or end_port > 65535): raise exceptions.OutOfBoundPortNumber()
-        ports=range(start_port,end_port+1)
-        return self.scan_ports(target_ip,ports)
+        self.scan_stats.resolved_ip = ip
+        self.scan_stats.port_count = len(ports)
+        start = time.perf_counter()
 
-    def scan(self,start_port,end_port,option) -> models.ScanResult | None:
-        self.scan_stats.resolved_ip = target_ip = self.resolve_hostname()
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            futures = [executor.submit(self.scan_port, ip, port) for port in ports]
+            for future in as_completed(futures):
+                port_info = future.result()
+                if port_info is not None:
+                    self.open_ports.append(port_info)
+
+        # Banner collection is best-effort and remains separate from TCP checks.
+        grabber = BannerGrabber(self.hostname, self.timeout)
+        for port_info in self.open_ports:
+            port_info.banner = grabber.grab_banner(ip, port_info)
+        self.open_ports.sort(key=lambda info: info.port)
+        self.scan_stats.open_port_count = len(self.open_ports)
+        self.scan_stats.total_time = time.perf_counter() - start
+        return self.open_ports
+
+    def scan_range(self, target_ip: str, start_port: int, end_port: int) -> list[models.PortInfo]:
+        self._validate_port(start_port)
+        self._validate_port(end_port)
+        if start_port > end_port:
+            raise exceptions.ErrorPortOrdering(start_port, end_port)
+        return self.scan_ports(target_ip, range(start_port, end_port + 1))
+
+    def scan(self, start_port: int | None, end_port: int | None, option: int) -> models.ScanResult:
         if option == 1:
-            return models.ScanResult(ports_info=self.scan_range(target_ip,start_port,end_port),
-                                        stats=self.scan_stats)        
+            self._validate_port(start_port)
+            self._validate_port(end_port)
+            if start_port > end_port:
+                raise exceptions.ErrorPortOrdering(start_port, end_port)
+            result = self.scan_range(self.resolve_hostname(), start_port, end_port)
         elif option == 2:
-            return models.ScanResult(ports_info=self.scan_ports(target_ip,COMMON_PORTS.keys()),
-                                        stats=self.scan_stats)
+            result = self.scan_ports(self.resolve_hostname(), COMMON_PORTS.keys())
         else:
-            raise exceptions.InvalidOption
+            raise exceptions.InvalidOption()
+        return models.ScanResult(result, self.scan_stats)

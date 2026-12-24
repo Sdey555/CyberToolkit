@@ -24,6 +24,7 @@ SECURITY_HEADERS = {
 
 def analyze_security_headers(headers: dict[str, str]) -> list[SecurityHeaderInfo]:
 
+    headers = {key.lower(): value for key, value in headers.items()}
     results = []
 
     for name, description in SECURITY_HEADERS.items():
@@ -49,6 +50,7 @@ def analyze_security_headers(headers: dict[str, str]) -> list[SecurityHeaderInfo
         elif name == "content-security-policy" and not present:
             if "content-security-policy-report-only" in headers:
                 status = "Report Only"
+                value = headers["content-security-policy-report-only"]
 
         results.append(
             SecurityHeaderInfo(

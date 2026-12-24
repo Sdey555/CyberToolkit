@@ -1,13 +1,12 @@
 from dataclasses import dataclass
-from datetime import datetime
 
 @dataclass(slots=True)
 class SSLResult:
     hostname: str | None
-    subject: tuple[str] | None
+    subject: str | None
     issuer: str | None
-    issued_on: datetime | None
-    expires_on: datetime | None
+    issued_on: str | None
+    expires_on: str | None
     days_remaining: int | None
     serial_no: str | None
     version: int | None

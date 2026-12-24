@@ -10,7 +10,7 @@ class PortInfo:
 
 @dataclass(slots=True)
 class ScanStats:
-    target: str 
+    target: str
     resolved_ip: str
     port_count: int
     open_port_count: int

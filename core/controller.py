@@ -1,3 +1,20 @@
+"""Connect the presentation layer to independent toolkit modules."""
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from modules.port_scanner.models import ScanResult
+from modules.dns_lookup.models import DNSResult
+from modules.whois_lookup.models import WHOISResult
+from modules.ssl_inspect.models import SSLResult
+from modules.http_analyzer.models import HTTPResult
+from modules.ping.models import PingResult
+from modules.traceroute.models import TracerouteResult
+from modules.hash_utility.models import HashResult, HashVerificationResult
+from cli import input as prompts
+from cli import output as display
+from cli.user_menu import query_type_menu
+from core.exceptions import CoreException, InvalidOption
+from core.reporting import export_result, ReportError
 from modules.port_scanner.scanner import PortScanner
 from modules.dns_lookup.dns_lookup import DNSLookup
 from modules.whois_lookup.whois_lookup import WhoIsLookup
@@ -7,113 +24,120 @@ from modules.ping.ping import Ping
 from modules.traceroute.traceroute import Traceroute
 from modules.hash_utility.hash_utility import HashUtility
 
-from cli.input import (port_scanner_input,
-                        dns_lookup_input,
-                        whois_lookup_input,
-                        ssl_inspection_input,
-                        http_input,
-                        ping_input,
-                        traceroute_input,
-                        hash_input,
-                        get_hash_parameters)       
-from cli.output import (display_port_scan_result,
-                        display_dns_lookup_result,
-                        display_whois_lookup_result,
-                        display_ssl_inspection_result,
-                        display_http_result,
-                        display_ping_result,
-                        display_traceroute_result,
-                        display_hash_result,
-                        display_hash_verification_result)
-from cli.user_menu import queryTypeMenu
-from core.exceptions import CoreException, InvalidOption
 
-def core_handler():
-    while(True):
+def handle_port_scan() -> ScanResult:
+    host, start, end, option = prompts.port_scanner_input()
+    result = PortScanner(host).scan(start, end, option)
+    display.display_port_scan_result(result)
+    return result
+
+
+def handle_dns() -> DNSResult:
+    result = DNSLookup(prompts.dns_lookup_input()).lookup()
+    display.display_dns_lookup_result(result)
+    return result
+
+
+def handle_whois() -> WHOISResult:
+    result = WhoIsLookup(prompts.whois_lookup_input()).lookup()
+    display.display_whois_lookup_result(result)
+    return result
+
+
+def handle_ssl() -> SSLResult:
+    result = SSLInspection(prompts.ssl_inspection_input()).inspect()
+    display.display_ssl_inspection_result(result)
+    return result
+
+
+def handle_http() -> HTTPResult:
+    result = HTTPAnalyzer().analyze(prompts.http_input())
+    display.display_http_result(result)
+    return result
+
+
+def handle_ping() -> PingResult:
+    result = Ping().analyze(prompts.ping_input())
+    display.display_ping_result(result)
+    return result
+
+
+def handle_traceroute() -> TracerouteResult:
+    target, max_hops, timeout = prompts.traceroute_input()
+    result = Traceroute(max_hops, timeout).analyze(target)
+    display.display_traceroute_result(result)
+    return result
+
+
+def handle_hash() -> HashResult | HashVerificationResult | None:
+    operation = prompts.hash_input()
+    if operation == 0:
+        return None
+    if operation not in (1, 2, 3, 4):
+        raise InvalidOption("Invalid hash operation.")
+    algorithm, source, expected = prompts.get_hash_parameters(operation)
+    utility = HashUtility(algorithm)
+    if operation == 1:
+        result = utility.hash_text(source)
+    elif operation == 2:
+        result = utility.hash_file(source)
+    elif operation == 3:
+        result = utility.verify_text(source, expected)
+    else:
+        result = utility.verify_file(source, expected)
+    if operation in (1, 2):
+        display.display_hash_result(result)
+    else:
+        display.display_hash_verification_result(result)
+    return result
+
+
+@dataclass(frozen=True)
+class MenuEntry:
+    name: str
+    handler: Callable[[], object]
+
+
+MODULES = {
+    1: MenuEntry("Port Scanner", handle_port_scan),
+    2: MenuEntry("DNS Lookup", handle_dns),
+    3: MenuEntry("WHOIS Lookup", handle_whois),
+    4: MenuEntry("SSL Inspection", handle_ssl),
+    5: MenuEntry("HTTP Header Analyzer", handle_http),
+    6: MenuEntry("Ping Utility", handle_ping),
+    7: MenuEntry("Traceroute Utility", handle_traceroute),
+    8: MenuEntry("Hash Utility", handle_hash),
+}
+EXPORT_OPTION = 9
+
+
+def core_handler() -> None:
+    last_result = None
+    last_module = ""
+    options = {number: entry.name for number, entry in MODULES.items()}
+    options[EXPORT_OPTION] = "Export last result (JSON)"
+    while True:
         try:
-            choice = queryTypeMenu()
-            if choice == 1:
-                host, start, end, opt = port_scanner_input()
-                port_scanner = PortScanner(host)
-
-                result = port_scanner.scan(start_port=start,end_port=end,option=opt)
-                if result:
-                    display_port_scan_result(result)
-                else:
-                    print("Scan Aborted due to error!!")
-            elif choice == 2:
-                host = dns_lookup_input()
-                DNS_lookup = DNSLookup(host)
-                result = DNS_lookup.lookup()
-                display_dns_lookup_result(result)
-            elif choice == 3:
-                domain_name = whois_lookup_input()
-                whoislookup = WhoIsLookup(domain_name)
-                result = whoislookup.lookup()
-                display_whois_lookup_result(result)
-            elif choice == 4:
-                url = ssl_inspection_input()
-                sslInspection = SSLInspection(url)
-                result = sslInspection.inspect()
-                display_ssl_inspection_result(result)
-
-            elif choice == 5:
-                target = http_input()
-                analyzer = HTTPAnalyzer()
-                result = analyzer.analyze(target)
-                display_http_result(result)
-
-            elif choice == 6:
-                target = ping_input()
-                pingAnalyzer = Ping()
-                result = pingAnalyzer.analyze(target)
-                display_ping_result(result)
-
-            elif choice == 7:
-                target, max_hops, timeout = traceroute_input()
-                traceroute_analyzer = Traceroute(max_hops,timeout)
-                result = traceroute_analyzer.analyze(target)
-                display_traceroute_result(result)
-
-            elif choice == 8:
-
-                operation = hash_input()
-
-                if operation == 0:
-                    continue
-
-                algorithm, source, expected_hash = get_hash_parameters(
-                    operation
-                )
-
-                hash_utility = HashUtility(algorithm)
-
-                if operation == 1:
-                    result = hash_utility.hash_text(source)
-                    display_hash_result(result)
-
-                elif operation == 2:
-                    result = hash_utility.hash_file(source)
-                    display_hash_result(result)
-
-                elif operation == 3:
-                    result = hash_utility.verify_text(
-                        source,
-                        expected_hash
-                    )
-                    display_hash_verification_result(result)
-
-                elif operation == 4:
-                    result = hash_utility.verify_file(
-                        source,
-                        expected_hash
-                    )
-                    display_hash_verification_result(result)
-
-            elif choice == 0:
+            choice = query_type_menu(options)
+            if choice == 0:
                 print("Exiting...")
                 break
-            else:
-                raise InvalidOption
-        except CoreException as e:
-            print(e)
+            if choice == EXPORT_OPTION:
+                if last_result is None:
+                    raise ReportError("Run a module before exporting a result.")
+                print(f"Last result: {last_module}. Reports may contain collected metadata.")
+                filename = input("New JSON report path: ")
+                path = export_result(last_module, last_result, filename)
+                print(f"Report saved to: {path}")
+                continue
+            entry = MODULES.get(choice)
+            if entry is None:
+                raise InvalidOption()
+            result = entry.handler()
+            if result is not None:
+                last_module, last_result = entry.name, result
+        except CoreException as exc:
+            print(f"Error: {display.safe_text(exc)}")
+        except (KeyboardInterrupt, EOFError):
+            print("\nExiting...")
+            break

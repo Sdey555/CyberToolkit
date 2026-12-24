@@ -16,9 +16,9 @@ class InvalidPort(SslInspectionError):
     pass
 
 class InvalidSchemeError(SslInspectionError):
-    def __init__(scheme):
+    def __init__(self, scheme: str):
         super().__init__(
-            f"{scheme} scheme is not allowed!"
+            f"{scheme} scheme is not allowed! "
             f"Only https scheme is allowed!"
         )
 

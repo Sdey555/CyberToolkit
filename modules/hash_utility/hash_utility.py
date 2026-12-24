@@ -35,6 +35,8 @@ class HashUtility:
 
     def __init__(self, algorithm: str = "sha256"):
 
+        if not isinstance(algorithm, str):
+            raise UnsupportedAlgorithmError("Algorithm must be a string.")
         algorithm = algorithm.strip().lower()
 
         if algorithm not in self.SUPPORTED_ALGORITHMS:
@@ -62,7 +64,10 @@ class HashUtility:
 
         start = perf_counter()
 
-        data = text.encode("utf-8")
+        try:
+            data = text.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise HashValidationError("Text cannot be encoded as UTF-8.") from exc
 
         hasher = self.create_hasher()
         hasher.update(data)
@@ -78,19 +83,19 @@ class HashUtility:
 
     def hash_file(self, file_path: str) -> HashResult:
 
-        if not file_path.strip():
+        if not isinstance(file_path, str) or not file_path.strip():
             raise HashFileError(
                 "File path cannot be empty."
             )
 
         start = perf_counter()
 
-        path = Path(file_path).expanduser()
 
         hasher = self.create_hasher()
         size_bytes = 0
 
         try:
+            path = Path(file_path).expanduser()
             if not path.is_file():
                 raise HashFileError(
                     f"Not a valid file: {path}"
@@ -103,7 +108,7 @@ class HashUtility:
                     hasher.update(chunk)
                     size_bytes += len(chunk)
 
-        except (OSError, ValueError) as e:
+        except (OSError, ValueError, RuntimeError) as e:
             raise HashFileError(
                 f"Unable to read file: {e}"
             ) from e
@@ -119,6 +124,8 @@ class HashUtility:
 
     def validate_digest(self, digest: str) -> str:
 
+        if not isinstance(digest, str):
+            raise HashValidationError("Expected hash must be a string.")
         digest = digest.strip().lower()
 
         expected_length = self.create_hasher().digest_size * 2

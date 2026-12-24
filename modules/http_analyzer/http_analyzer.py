@@ -1,3 +1,4 @@
+import math
 import requests
 from urllib.parse import urlsplit
 
@@ -15,14 +16,20 @@ from .exceptions import (
 class HTTPAnalyzer:
 
     def __init__(self, timeout: float = 5.0):
+        if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:
+            raise HTTPAnalyzerError("Timeout must be positive and finite.")
         self.timeout = timeout
 
     def normalize_url(self, target: str) -> str:
+        if not isinstance(target, str):
+            raise InvalidURLError("Target must be a string.")
         target = target.strip()
 
         if not target:
             raise InvalidURLError("Target cannot be empty.")
 
+        if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in target):
+            raise InvalidURLError("Whitespace or control characters in URL.")
         if "://" not in target:
             target = "https://" + target
 
@@ -32,6 +39,8 @@ class HTTPAnalyzer:
             if parsed.scheme not in ("http", "https"):
                 raise InvalidURLError("Unsupported URL scheme.")
 
+            if parsed.username is not None or parsed.password is not None:
+                raise InvalidURLError("URL credentials are not allowed.")
             if not parsed.hostname:
                 raise InvalidURLError("Invalid hostname.")
 
@@ -97,7 +106,10 @@ class HTTPAnalyzer:
 
             parts = header.split(";")
 
-            name = parts[0].split("=", 1)[0].strip()
+            name, separator, _ = parts[0].partition("=")
+            name = name.strip()
+            if not separator or not name:
+                continue
 
             attributes = {}
 
