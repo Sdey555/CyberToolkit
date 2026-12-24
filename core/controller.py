@@ -4,19 +4,22 @@ from modules.whois_lookup.whois_lookup import WhoIsLookup
 from modules.ssl_inspect.ssl_inspector import SSLInspection
 from modules.http_analyzer.http_analyzer import HTTPAnalyzer
 from modules.ping.ping import Ping
-# from modules.http_analyzer.exceptions import HTTPAnalyzerError
+from modules.traceroute.traceroute import Traceroute
+
 from cli.input import (port_scanner_input,
                         dns_lookup_input,
                         whois_lookup_input,
                         ssl_inspection_input,
                         http_input,
-                        ping_input)       
+                        ping_input,
+                        traceroute_input)       
 from cli.output import (display_port_scan_result,
                         display_dns_lookup_result,
                         display_whois_lookup_result,
                         display_ssl_inspection_result,
                         display_http_result,
-                        display_ping_result)
+                        display_ping_result,
+                        display_traceroute_result)
 from cli.user_menu import queryTypeMenu
 from core.exceptions import CoreException, InvalidOption
 
@@ -60,6 +63,12 @@ def core_handler():
                 pingAnalyzer = Ping()
                 result = pingAnalyzer.analyze(target)
                 display_ping_result(result)
+
+            elif choice == 7:
+                target, max_hops, timeout = traceroute_input()
+                traceroute_analyzer = Traceroute(max_hops,timeout)
+                result = traceroute_analyzer.analyze(target)
+                display_traceroute_result(result)
 
             elif choice == 0:
                 print("Exiting...")

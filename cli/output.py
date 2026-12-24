@@ -176,3 +176,59 @@ def display_ping_result(result) -> None:
         print(f"Maximum : {result.max_latency:.2f} ms")
     else:
         print("No latency statistics available.")
+
+def display_traceroute_result(result):
+
+    print("\n========== TRACEROUTE RESULT ==========")
+
+    print(f"Target              : {result.target}")
+    print(f"Resolved IP         : {result.resolved_ip}")
+    print(f"Hops recorded       : {len(result.hops)}")
+    print(f"Destination reached : "
+          f"{'Yes' if result.reached_destination else 'No'}")
+    print(f"Execution time      : {result.total_time:.2f} s")
+
+    print()
+
+    print(
+        f"{'Hop':<6}"
+        f"{'Probe 1':<12}"
+        f"{'Probe 2':<12}"
+        f"{'Probe 3':<12}"
+        f"{'IP Address'}"
+    )
+
+    print("-" * 75)
+
+    for hop in result.hops:
+
+        latencies = [
+            f"{probe.latency:g} ms"
+            if probe.latency is not None else "*"
+            for probe in hop.probes
+        ]
+
+        while len(latencies) < 3:
+            latencies.append("-")
+
+        ips = list(dict.fromkeys(
+            probe.ip_address
+            for probe in hop.probes
+            if probe.ip_address is not None
+        ))
+
+        address = ", ".join(ips) if ips else "Request timed out"
+
+        print(
+            f"{hop.hop:<6}"
+            f"{latencies[0]:<12}"
+            f"{latencies[1]:<12}"
+            f"{latencies[2]:<12}"
+            f"{address}"
+        )
+
+    print("-" * 75)
+
+    if not result.reached_destination:
+        print("Destination was not reached by traceroute.")
+        print("This does not necessarily indicate an offline host.")

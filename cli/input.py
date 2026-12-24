@@ -33,3 +33,21 @@ def http_input():
 
 def ping_input():
     return input("Enter Hostname or IP Address: ").strip()
+
+def traceroute_input():
+    target = input("Enter target: ").strip()
+    try:
+        max_hops = int(
+            input("Maximum hops [30]: ").strip() or "30"
+        )
+
+        timeout = float(
+            input("Timeout in seconds [1]: ").strip() or "1"
+        )
+
+    except ValueError as e:
+        raise InputError(
+            "Invalid maximum hops or timeout."
+        ) from e
+
+    return target, max_hops, timeout
