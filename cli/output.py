@@ -98,7 +98,7 @@ def display_ssl_inspection_result(ssl_result):
     print(f"SSL Inspection completed in: {ssl_result.inspection_time:.2f} s")
     print("="*40,"\n")
 
-def show_http_result(result) -> None:
+def display_http_result(result) -> None:
 
     print("\n========== HTTP ANALYSIS ==========")
 
@@ -151,3 +151,28 @@ def show_http_result(result) -> None:
             print(f"    -> {redirect.location}")
 
         print(f"[{result.status_code}] {result.final_url}")
+
+def display_ping_result(result) -> None:
+
+    print("\n========== PING ANALYSIS ==========")
+
+    print(f"Target           : {result.target}")
+    print(f"Resolved IP      : {result.resolved_ip}")
+    print(f"Reachable (ICMP) : {'Yes' if result.reachable else 'No'}")
+
+    print("\n========== PACKET STATISTICS ==========")
+
+    print(f"Packets Sent     : {result.packets_sent}")
+    print(f"Packets Received : {result.packets_received}")
+    print(f"Packets Lost     : "
+          f"{result.packets_sent - result.packets_received}")
+    print(f"Packet Loss      : {result.packet_loss:.2f}%")
+
+    print("\n========== LATENCY STATISTICS ==========")
+
+    if result.avg_latency is not None:
+        print(f"Minimum : {result.min_latency:.2f} ms")
+        print(f"Average : {result.avg_latency:.2f} ms")
+        print(f"Maximum : {result.max_latency:.2f} ms")
+    else:
+        print("No latency statistics available.")

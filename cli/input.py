@@ -28,5 +28,8 @@ def ssl_inspection_input():
     url = input("Enter target url: ")
     return url
 
-def get_http_input():
+def http_input():
     return input("Enter URL or hostname: ").strip()
+
+def ping_input():
+    return input("Enter Hostname or IP Address: ").strip()

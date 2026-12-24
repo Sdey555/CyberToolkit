@@ -4,7 +4,8 @@ def queryTypeMenu():
                2:'DNS Lookup',
                3:'WHOIS Lookup',
                4:'SSL Inspection',
-               5:'HTTP Header Analyzer'}
+               5:'HTTP Header Analyzer',
+               6:'Ping Utility'}
 
     print("="*40)
     print(" "*10,"CyberToolkit v1.5")
