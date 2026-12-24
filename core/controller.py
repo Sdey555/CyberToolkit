@@ -5,6 +5,7 @@ from modules.ssl_inspect.ssl_inspector import SSLInspection
 from modules.http_analyzer.http_analyzer import HTTPAnalyzer
 from modules.ping.ping import Ping
 from modules.traceroute.traceroute import Traceroute
+from modules.hash_utility.hash_utility import HashUtility
 
 from cli.input import (port_scanner_input,
                         dns_lookup_input,
@@ -12,14 +13,18 @@ from cli.input import (port_scanner_input,
                         ssl_inspection_input,
                         http_input,
                         ping_input,
-                        traceroute_input)       
+                        traceroute_input,
+                        hash_input,
+                        get_hash_parameters)       
 from cli.output import (display_port_scan_result,
                         display_dns_lookup_result,
                         display_whois_lookup_result,
                         display_ssl_inspection_result,
                         display_http_result,
                         display_ping_result,
-                        display_traceroute_result)
+                        display_traceroute_result,
+                        display_hash_result,
+                        display_hash_verification_result)
 from cli.user_menu import queryTypeMenu
 from core.exceptions import CoreException, InvalidOption
 
@@ -69,6 +74,41 @@ def core_handler():
                 traceroute_analyzer = Traceroute(max_hops,timeout)
                 result = traceroute_analyzer.analyze(target)
                 display_traceroute_result(result)
+
+            elif choice == 8:
+
+                operation = hash_input()
+
+                if operation == 0:
+                    continue
+
+                algorithm, source, expected_hash = get_hash_parameters(
+                    operation
+                )
+
+                hash_utility = HashUtility(algorithm)
+
+                if operation == 1:
+                    result = hash_utility.hash_text(source)
+                    display_hash_result(result)
+
+                elif operation == 2:
+                    result = hash_utility.hash_file(source)
+                    display_hash_result(result)
+
+                elif operation == 3:
+                    result = hash_utility.verify_text(
+                        source,
+                        expected_hash
+                    )
+                    display_hash_verification_result(result)
+
+                elif operation == 4:
+                    result = hash_utility.verify_file(
+                        source,
+                        expected_hash
+                    )
+                    display_hash_verification_result(result)
 
             elif choice == 0:
                 print("Exiting...")

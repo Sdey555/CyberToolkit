@@ -1,4 +1,4 @@
-from core.exceptions import InputError
+from core.exceptions import InputError, InvalidOption
 
 def get_integer(prompt: str) -> int:
     try:
@@ -51,3 +51,43 @@ def traceroute_input():
         ) from e
 
     return target, max_hops, timeout
+
+def hash_input():
+
+    print("\n========== HASH UTILITY ==========")
+    print("1. Generate text hash")
+    print("2. Generate file hash")
+    print("3. Verify text hash")
+    print("4. Verify file hash")
+    print("0. Back")
+
+    try:
+        operation = int(input("\nChoice: "))
+    except ValueError as e:
+        raise InputError("Invalid integer input.") from e
+
+    return operation
+
+def get_hash_parameters(operation: int):
+
+    print("\nSupported algorithms:")
+    print("md5, sha1, sha224, sha256, sha384, sha512")
+    print("sha3_256, sha3_512, blake2b, blake2s")
+
+    algorithm = input("\nAlgorithm [sha256]: ").strip() or "sha256"
+
+    if operation in (1, 3):
+        source = input("Enter text: ")
+
+    elif operation in (2, 4):
+        source = input("Enter file path: ")
+
+    else:
+        raise InvalidOption("Invalid hash operation.")
+
+    expected_hash = None
+
+    if operation in (3, 4):
+        expected_hash = input("Enter expected hash: ")
+
+    return algorithm, source, expected_hash

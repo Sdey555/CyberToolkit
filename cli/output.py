@@ -232,3 +232,44 @@ def display_traceroute_result(result):
     if not result.reached_destination:
         print("Destination was not reached by traceroute.")
         print("This does not necessarily indicate an offline host.")
+
+from modules.hash_utility.models import (
+    HashResult,
+    HashVerificationResult
+)
+
+from modules.hash_utility.hash_utility import HashUtility
+
+
+def display_hash_result(result: HashResult):
+
+    print("\n========== HASH RESULT ==========")
+
+    print(f"Algorithm      : {result.algorithm.upper()}")
+    print(f"Source         : {result.source}")
+    print(f"Source type    : {result.source_type}")
+    print(f"Size           : {result.size_bytes:,} bytes")
+    print(f"Digest         : {result.digest}")
+    print(f"Execution time : {result.total_time:.6f} s")
+
+    if result.algorithm in HashUtility.LEGACY_ALGORITHMS:
+        print("\nWARNING: Insecure legacy hashing algorithm.")
+        print("Use only for legacy checksum compatibility.")
+
+
+def display_hash_verification_result(
+    result: HashVerificationResult
+):
+
+    display_hash_result(result.hash_result)
+
+    print("\n========== VERIFICATION ==========")
+
+    print(f"Expected hash : {result.expected_hash}")
+    print(f"Computed hash : {result.hash_result.digest}")
+    print(f"Matched       : {'Yes' if result.matched else 'No'}")
+
+    if result.matched:
+        print("\nHash verification successful.")
+    else:
+        print("\nHash verification failed.")
