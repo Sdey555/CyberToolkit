@@ -1,10 +1,32 @@
-def display_port_scan_result(scan_result):
-    
+from modules.hash_utility.models import (
+    HashResult,
+    HashVerificationResult
+)
+
+from modules.hash_utility.hash_utility import HashUtility
+
+
+from modules.port_scanner.models import ScanResult
+from modules.dns_lookup.models import DNSResult
+from modules.whois_lookup.models import WHOISResult
+from modules.ssl_inspect.models import SSLResult
+from modules.http_analyzer.models import HTTPResult
+from modules.ping.models import PingResult
+from modules.traceroute.models import TracerouteResult
+
+
+def safe_text(value: object) -> str:
+    """Render server-provided values without executing terminal controls."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in str(value))
+
+
+def display_port_scan_result(scan_result: ScanResult) -> None:
+
     print("="*40)
     print(" "*7,"Port Scan Summary")
     print("="*40)
 
-    print(f"\nTarget: {scan_result.stats.target}\nResolved IP: {scan_result.stats.resolved_ip}")
+    print(f"\nTarget: {safe_text(scan_result.stats.target)}\nResolved IP: {scan_result.stats.resolved_ip}")
     print("\n-----------------------------------------------------")
     print(f"\nPorts scanned: {scan_result.stats.port_count}"
           f"\nOpen Ports: {scan_result.stats.open_port_count}"
@@ -16,32 +38,33 @@ def display_port_scan_result(scan_result):
         print(f"{'Port':<8}{'Service':<12}{'Status':<16}{'Latency':<18}{'Banner'}")
         print("---------------------------------------------------------------------")
         for port_info in scan_result.ports_info:
+            latency = f"{port_info.latency * 1000:.2f} ms" if port_info.latency is not None else "N/A"
             print(f"{port_info.port:<8}"
                 f"{port_info.service:<12}"
                 f"{port_info.status:<16}"
-                f"{port_info.latency*1000:.2f} ms{'':<12}"
-                f"{port_info.banner}")
-            
+                f"{latency:<18}"
+                f"{safe_text(port_info.banner or 'N/A')}")
+
 def display_section(record_type, records):
-    if not records:
-        return
     print(f"\n{record_type}")
     print("-----------------")
 
-    if isinstance(records, (list, tuple, set)):
+    if records is None or records == [] or records == "":
+        print("N/A")
+    elif isinstance(records, (list, tuple, set)):
         for record in records:
-            print(f"• {record}")
+            print(f"- {safe_text(record)}")
     else:
-        print(records)
+        print(safe_text(records))
     print("\n")
 
-def display_dns_lookup_result(dns_lookup_result):
+def display_dns_lookup_result(dns_lookup_result: DNSResult) -> None:
     print("="*40)
     print(" "*7,"DNS Lookup Summary")
     print("="*40)
 
-    print(f"\nHostname : {dns_lookup_result.hostname}")
-    
+    print(f"\nHostname : {safe_text(dns_lookup_result.hostname)}")
+
     display_section("A Records",dns_lookup_result.a_records)
     display_section("AAAA Records",dns_lookup_result.aaaa_records)
     display_section("MX Records",dns_lookup_result.mx_records)
@@ -49,7 +72,7 @@ def display_dns_lookup_result(dns_lookup_result):
     display_section("CNAME Records",dns_lookup_result.cname_records)
     display_section("PTR Records",dns_lookup_result.ptr_records)
 
-def display_whois_lookup_result(whois_lookup_result):
+def display_whois_lookup_result(whois_lookup_result: WHOISResult) -> None:
     print("="*40)
     print(" "*7,"WHOIS Lookup Summary")
     print("="*40)
@@ -65,18 +88,18 @@ def display_whois_lookup_result(whois_lookup_result):
         value.split(maxsplit=1)[0] for value in (whois_lookup_result.status or [])
     })
     display_section("Status", status)
-    nameservers = {value.lower() for value in whois_lookup_result.nameservers}
+    nameservers = sorted({value.lower() for value in whois_lookup_result.nameservers})
     display_section("Name Servers", nameservers)
     display_section("Country", whois_lookup_result.country)
     display_section("Organisation", whois_lookup_result.organization)
-    
+
     display_section("DNSSEC", whois_lookup_result.dnssec)
     display_section("Emails", whois_lookup_result.emails)
     print("="*40)
     print(f"WHOIS Lookup completed in: {whois_lookup_result.timetaken:.2f} s")
     print("="*40,"\n")
 
-def display_ssl_inspection_result(ssl_result):
+def display_ssl_inspection_result(ssl_result: SSLResult) -> None:
     print("="*40)
     print(" "*7,"SSL Inspection Summary")
     print("="*40)
@@ -85,7 +108,8 @@ def display_ssl_inspection_result(ssl_result):
     display_section("Version: ", ssl_result.version)
     display_section("Serial No.: ", ssl_result.serial_no)
     display_section("Certificate Signature Algorithm: ", ssl_result.signature_algorithm)
-    
+
+    display_section("Public Key Algorithm: ", ssl_result.public_key_algorithm)
     display_section("Issuer: ", ssl_result.issuer)
     display_section("Issued on: ", ssl_result.issued_on)
     display_section("Expires on: ", ssl_result.expires_on)
@@ -98,21 +122,21 @@ def display_ssl_inspection_result(ssl_result):
     print(f"SSL Inspection completed in: {ssl_result.inspection_time:.2f} s")
     print("="*40,"\n")
 
-def display_http_result(result) -> None:
+def display_http_result(result: HTTPResult) -> None:
 
     print("\n========== HTTP ANALYSIS ==========")
 
-    print(f"Target        : {result.target}")
-    print(f"Final URL     : {result.final_url}")
-    print(f"Status        : {result.status_code} {result.reason}")
-    print(f"Server        : {result.headers.get('server', 'Unknown')}")
+    print(f"Target        : {safe_text(result.target)}")
+    print(f"Final URL     : {safe_text(result.final_url)}")
+    print(f"Status        : {result.status_code} {safe_text(result.reason)}")
+    print(f"Server        : {safe_text(result.headers.get('server', 'Unknown'))}")
     print(f"Response Time : {result.response_time:.2f} ms")
     print(f"Redirect Count: {result.redirect_count}")
 
     print("\n========== RESPONSE HEADERS ==========")
 
     for name, value in result.headers.items():
-        print(f"{name}: {value}")
+        print(f"{safe_text(name)}: {safe_text(value)}")
 
     print("\n========== SECURITY HEADERS ==========")
 
@@ -135,10 +159,10 @@ def display_http_result(result) -> None:
 
         for cookie in result.cookies:
             print(
-                f"{cookie.name:<25}"
+                f"{safe_text(cookie.name):<25}"
                 f"{'Yes' if cookie.secure else 'No':<10}"
                 f"{'Yes' if cookie.http_only else 'No':<12}"
-                f"{cookie.same_site or 'Not set':<12}"
+                f"{safe_text(cookie.same_site or 'Not set'):<12}"
             )
 
     print("\n========== REDIRECT CHAIN ==========")
@@ -147,16 +171,16 @@ def display_http_result(result) -> None:
         print("No redirects detected.")
     else:
         for redirect in result.redirects:
-            print(f"[{redirect.status_code}] {redirect.url}")
-            print(f"    -> {redirect.location}")
+            print(f"[{redirect.status_code}] {safe_text(redirect.url)}")
+            print(f"    -> {safe_text(redirect.location)}")
 
-        print(f"[{result.status_code}] {result.final_url}")
+        print(f"[{result.status_code}] {safe_text(result.final_url)}")
 
-def display_ping_result(result) -> None:
+def display_ping_result(result: PingResult) -> None:
 
     print("\n========== PING ANALYSIS ==========")
 
-    print(f"Target           : {result.target}")
+    print(f"Target           : {safe_text(result.target)}")
     print(f"Resolved IP      : {result.resolved_ip}")
     print(f"Reachable (ICMP) : {'Yes' if result.reachable else 'No'}")
 
@@ -177,11 +201,11 @@ def display_ping_result(result) -> None:
     else:
         print("No latency statistics available.")
 
-def display_traceroute_result(result):
+def display_traceroute_result(result: TracerouteResult) -> None:
 
     print("\n========== TRACEROUTE RESULT ==========")
 
-    print(f"Target              : {result.target}")
+    print(f"Target              : {safe_text(result.target)}")
     print(f"Resolved IP         : {result.resolved_ip}")
     print(f"Hops recorded       : {len(result.hops)}")
     print(f"Destination reached : "
@@ -203,7 +227,7 @@ def display_traceroute_result(result):
     for hop in result.hops:
 
         latencies = [
-            f"{probe.latency:g} ms"
+            f"{probe.latency:g} ms{' ' + probe.annotation if probe.annotation else ''}"
             if probe.latency is not None else "*"
             for probe in hop.probes
         ]
@@ -232,3 +256,36 @@ def display_traceroute_result(result):
     if not result.reached_destination:
         print("Destination was not reached by traceroute.")
         print("This does not necessarily indicate an offline host.")
+
+def display_hash_result(result: HashResult):
+
+    print("\n========== HASH RESULT ==========")
+
+    print(f"Algorithm      : {result.algorithm.upper()}")
+    print(f"Source         : {safe_text(result.source)}")
+    print(f"Source type    : {result.source_type}")
+    print(f"Size           : {result.size_bytes:,} bytes")
+    print(f"Digest         : {result.digest}")
+    print(f"Execution time : {result.total_time:.6f} s")
+
+    if result.algorithm in HashUtility.LEGACY_ALGORITHMS:
+        print("\nWARNING: Insecure legacy hashing algorithm.")
+        print("Use only for legacy checksum compatibility.")
+
+
+def display_hash_verification_result(
+    result: HashVerificationResult
+):
+
+    display_hash_result(result.hash_result)
+
+    print("\n========== VERIFICATION ==========")
+
+    print(f"Expected hash : {result.expected_hash}")
+    print(f"Computed hash : {result.hash_result.digest}")
+    print(f"Matched       : {'Yes' if result.matched else 'No'}")
+
+    if result.matched:
+        print("\nHash verification successful.")
+    else:
+        print("\nHash verification failed.")

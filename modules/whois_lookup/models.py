@@ -9,7 +9,7 @@ class WHOISResult:
     creation_date: str | None
     expiration_date: str | None
     updated_date: str | None
-    status: list[str] 
+    status: list[str]
     nameservers: list[str]
     country: str | None
     emails: list[str]

@@ -22,20 +22,22 @@ class Ping:
         count: int = 4,
         timeout: float = 2.0
     ):
-        if not 1 <= count <= 20:
+        if type(count) is not int or not 1 <= count <= 20:
             raise PingError("Packet count must be 1-20.")
 
-        if not math.isfinite(timeout) or not 0 < timeout <= 10:
+        if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not math.isfinite(timeout) or not 0 < timeout <= 10:
             raise PingError("Timeout must be within 0-10 seconds.")
 
         self.count = count
         self.timeout = timeout
 
     def resolve_target(self, target: str) -> str:
+        if not isinstance(target, str) or not target.strip():
+            raise PingResolutionError("Target cannot be empty.")
         try:
             return socket.gethostbyname(target.strip())
 
-        except socket.gaierror as e:
+        except (OSError, UnicodeError) as e:
             raise PingResolutionError(str(e)) from e
 
     def build_command(self, ip: str) -> list[str]:
@@ -63,7 +65,7 @@ class Ping:
 
     def execute(self, target: str) -> tuple[str, str]:
 
-        if not target.strip():
+        if not isinstance(target, str) or not target.strip():
             raise PingResolutionError("Target cannot be empty.")
 
         ip = self.resolve_target(target)
@@ -80,6 +82,8 @@ class Ping:
                 env={**os.environ, "LC_ALL": "C"}
             )
 
+            if platform.system() == "Linux" and result.returncode not in (0, 1):
+                raise PingExecutionError(result.stderr.strip() or "Ping execution failed.")
             return ip, result.stdout + result.stderr
 
         except subprocess.TimeoutExpired as e:
@@ -88,7 +92,7 @@ class Ping:
         except OSError as e:
             raise PingExecutionError(str(e)) from e
 
-    def parse_windows(self, output: str) -> tuple:
+    def parse_windows(self, output: str) -> tuple[int, int, float, float | None, float | None, float | None]:
 
         packets = re.search(
             r"Sent\s*=\s*(\d+),\s*"
@@ -113,6 +117,10 @@ class Ping:
         sent = int(packets.group(1))
         received = int(packets.group(2))
         loss = float(packets.group(4))
+        # Windows may count ICMP unreachable messages as received packets.
+        if re.search(r"unreachable", output, re.IGNORECASE):
+            received = len(re.findall(r"^.*\bTTL=\d+", output, re.MULTILINE | re.IGNORECASE))
+            loss = 100 * (sent - received) / sent if sent else 0.0
 
         min_latency = avg_latency = max_latency = None
 
@@ -126,7 +134,7 @@ class Ping:
             min_latency, avg_latency, max_latency
         )
 
-    def parse_linux(self, output: str) -> tuple:
+    def parse_linux(self, output: str) -> tuple[int, int, float, float | None, float | None, float | None]:
 
         packets = re.search(
             r"(\d+) packets transmitted,\s*"

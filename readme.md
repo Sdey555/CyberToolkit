@@ -1,5 +1,5 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Version](https://img.shields.io/badge/version-v1.6.0-brightgreen)
+![Version](https://img.shields.io/badge/version-v1.7.0--dev-blue)
 ![Status](https://img.shields.io/badge/status-Active-success)
 ![Purpose](https://img.shields.io/badge/Purpose-Educational-orange)
 
@@ -26,7 +26,7 @@ Features:
 - Multithreaded scanning using `ThreadPoolExecutor`
 - Configurable timeout
 - Configurable worker threads
-- Service identification
+- Common service labels based on port numbers (not verified service fingerprints)
 - Generic TCP banner grabbing
 - HTTP Server banner detection
 - Port latency measurement
@@ -49,7 +49,7 @@ Supports DNS enumeration for:
 Additional features:
 
 - Custom DNS exception handling
-- Reverse DNS lookup
+- Reverse DNS lookup for resolved IPv4 addresses; IP literals (IPv4/IPv6) perform PTR-only lookup
 - Object-oriented modular design
 
 ---
@@ -114,7 +114,7 @@ The default HTTPS port `443` is used when no port is specified.
 
 > **SSL Inspection Scope**
 >
-> The SSL Inspector currently retrieves and analyzes the leaf certificate presented by the HTTPS server. Full certificate-chain inspection and advanced trust-path validation are outside the current scope.
+> The SSL Inspector currently retrieves and analyzes the leaf certificate presented by the HTTPS server. The connection uses Python’s default certificate verification; expired, untrusted or hostname-mismatched certificates may therefore fail before inspection. Full certificate-chain inspection and advanced trust-path reporting are outside the current scope.
 
 ---
 
@@ -167,6 +167,21 @@ Features:
 
 ---
 
+### 🔑 Hash Utility
+
+- Generate text and file digests with SHA-256 (default), SHA-2, SHA-3, BLAKE2, MD5 and SHA-1.
+- Verify text/file hashes using constant-time digest comparison.
+- Read files in chunks; preserve text whitespace and support empty text.
+- Reject invalid algorithms, digests and file paths.
+
+MD5 and SHA-1 are provided only for legacy checksum compatibility. Fast hashes are not suitable for password storage.
+
+### 📄 JSON Export
+
+After any successful module operation, choose **9. Export last result (JSON)** and enter a new file path. Export includes the module name, toolkit version and structured result. Existing files are not overwritten. Reports can contain hostnames, file paths, network metadata, WHOIS data and HTTP headers; review before sharing. Plaintext hash input and HTTP cookie values are not included.
+
+---
+
 ## 📂 Project Structure
 
 ```text
@@ -206,7 +221,7 @@ CyberToolkit/
 │   │
 │   ├── http_analyzer/
 │   │   ├── http_analyzer.py
-│   │   ├── security_headers.py
+│   │   ├── security_header.py
 │   │   ├── models.py
 │   │   └── exceptions.py
 │   │
@@ -215,11 +230,18 @@ CyberToolkit/
 │   │   ├── models.py
 │   │   └── exceptions.py
 │   │
-│   └── traceroute/
-│       ├── traceroute.py
+│   ├── traceroute/
+│   │   ├── traceroute.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   └── hash_utility/
+│       ├── hash_utility.py
 │       ├── models.py
 │       └── exceptions.py
 │
+├── tests/
+│   └── test_modules.py
+├── .github/workflows/tests.yml
 ├── assets/
 │
 ├── main.py
@@ -227,6 +249,17 @@ CyberToolkit/
 ├── README.md
 └── .gitignore
 ```
+
+---
+
+## Architecture
+
+- `cli/`: collects input, converts numeric types and formats results.
+- `core/controller.py`: dispatches operations through a menu registry and catches `CoreException`.
+- `modules/`: independent logic, semantic validation, typed data models and module-specific errors derived from `CoreException`.
+- `core/reporting.py`: optional JSON serialization without printing or network activity.
+
+This separation keeps the backend reusable for a future GUI. Modules do not prompt for input or print results.
 
 ---
 
@@ -241,7 +274,7 @@ CyberToolkit/
 ### Platform Support
 
 - Windows: tested through v1.6.
-- Linux: Ping and Traceroute implementations are included; runtime testing is pending. The `ping` and `traceroute` commands must be installed.
+- Linux: Ping and Traceroute implementations are included and parser tests cover representative Linux output; native runtime verification is pending. The `ping` and `traceroute` commands must be installed.
 - macOS: not currently supported by the Ping and Traceroute modules.
 
 On Fedora, install missing native utilities if necessary:
@@ -268,7 +301,7 @@ Activate the virtual environment.
 #### Windows
 
 ```powershell
-.venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 ```
 
 #### Linux
@@ -288,6 +321,18 @@ pip install -r requirements.txt
 ```bash
 python main.py
 ```
+
+---
+
+## Testing
+
+Run the standard-library test suite after installing dependencies:
+
+```bash
+python -m unittest discover -v
+```
+
+Tests cover all eight modules, invalid input recovery, repeat scans, JSON export, and representative Windows/Linux parser fixtures. Network-dependent operations are mocked or tested on loopback; no third-party host is scanned by the tests. A GitHub Actions workflow is configured for Python 3.11 on Windows and Ubuntu. Native Windows/Fedora Ping and Traceroute checks remain manual.
 
 ---
 
@@ -318,7 +363,7 @@ python main.py
 
 ### HTTP Header Analyzer, Ping and Traceroute
 
-Screenshots for the v1.6 modules will be added when available.
+Existing screenshots are from earlier versions; updated screenshots for the newest modules will be added later.
 
 ---
 
@@ -336,6 +381,8 @@ Screenshots for the v1.6 modules will be added when available.
 - `ipaddress`
 - `concurrent.futures`
 - `dataclasses`
+- `hashlib` and `hmac`
+- `json` and `unittest`
 - Object-Oriented Programming (OOP)
 - Git & GitHub
 
@@ -375,14 +422,16 @@ This project is helping me learn:
 - HTTP Header Analyzer
 - Ping Utility
 - Traceroute Utility
+- Hash Generation and Verification
+- JSON Export
+- Automated Regression Tests
 
 ### Planned
 
-- 🔜 Hash Generation and Verification
 - 🔜 Password Generation and Strength Analysis
 - 🔜 Unified Reconnaissance
-- 🔜 JSON Export
-- 🔜 Automated Tests and Linux Runtime Verification
+- 🔜 Native Linux Runtime Verification
+- 🔜 GUI
 - 🔜 Custom Parallel Traceroute Engine (future release)
 
 ---

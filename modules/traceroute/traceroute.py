@@ -29,12 +29,12 @@ class Traceroute:
         max_hops: int = 30,
         timeout: float = 1.0
     ):
-        if not 1 <= max_hops <= 64:
+        if type(max_hops) is not int or not 1 <= max_hops <= 64:
             raise TracerouteError(
                 "Maximum hops must be 1-64."
             )
 
-        if not math.isfinite(timeout) or not 0 < timeout <= 10:
+        if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not math.isfinite(timeout) or not 0 < timeout <= 10:
             raise TracerouteError("Invalid timeout.")
 
         self.max_hops = max_hops
@@ -42,7 +42,7 @@ class Traceroute:
 
     def resolve_target(self, target: str) -> str:
 
-        if not target.strip():
+        if not isinstance(target, str) or not target.strip():
             raise TracerouteResolutionError(
                 "Target cannot be empty."
             )
@@ -50,7 +50,7 @@ class Traceroute:
         try:
             return socket.gethostbyname(target.strip())
 
-        except socket.gaierror as e:
+        except (OSError, UnicodeError) as e:
             raise TracerouteResolutionError(str(e)) from e
 
     def build_command(self, ip: str) -> list[str]:
@@ -154,7 +154,8 @@ class Traceroute:
                     if "<" in token:
                         latency = 0.5
 
-                    probes.append(ProbeInfo(ip, latency))
+                    annotation = "unreachable" if "unreachable" in data.lower() else None
+                    probes.append(ProbeInfo(ip, latency, annotation))
 
             if probes:
                 hops.append(
@@ -180,10 +181,13 @@ class Traceroute:
             probes = []
             current_ip = None
 
-            for token in tokens:
+            for index, token in enumerate(tokens):
 
                 if token == "*":
                     probes.append(ProbeInfo(None, None))
+                    continue
+                if token.startswith("!") and probes:
+                    probes[-1].annotation = token
                     continue
 
                 try:
@@ -192,7 +196,8 @@ class Traceroute:
                 except ValueError:
                     pass
 
-                if re.fullmatch(r"\d+(?:\.\d+)?", token):
+                if (re.fullmatch(r"\d+(?:\.\d+)?", token)
+                        and index + 1 < len(tokens) and tokens[index + 1] == "ms"):
                     probes.append(
                         ProbeInfo(current_ip, float(token))
                     )
@@ -231,6 +236,7 @@ class Traceroute:
         reached = any(
             probe.ip_address == ip
             and probe.latency is not None
+            and probe.annotation is None
             for hop in hops
             for probe in hop.probes
         )

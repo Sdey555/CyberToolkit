@@ -1,24 +1,15 @@
-from core.exceptions import InvalidOption
-def queryTypeMenu():
-    options = {1:'Port Scanner',
-               2:'DNS Lookup',
-               3:'WHOIS Lookup',
-               4:'SSL Inspection',
-               5:'HTTP Header Analyzer',
-               6:'Ping Utility',
-               7:'Traceroute Utility'}
+from collections.abc import Mapping
 
-    print("="*40)
-    print(" "*10,"CyberToolkit v1.6")
-    print(" "*5,"A Python Cybersecurity Tool")
-    print("="*40)
-    print("\n")
-    for option in options:
-        print(f"{option}. {options.get(option)}\n")
-    print("0. Exit\n")
-    try:
-        choice = int(input("Choice: "))
-    except ValueError:
-        raise InvalidOption
-    print("\n")
-    return choice
+from cli.input import get_integer
+from core.version import VERSION
+
+
+def query_type_menu(options: Mapping[int, str]) -> int:
+    print("=" * 40)
+    print(f"CyberToolkit v{VERSION}".center(40))
+    print("A Python Cybersecurity Tool".center(40))
+    print("=" * 40)
+    for number, name in options.items():
+        print(f"\n{number}. {name}")
+    print("\n0. Exit\n")
+    return get_integer("Choice: ")

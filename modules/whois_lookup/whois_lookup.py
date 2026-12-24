@@ -1,28 +1,31 @@
 from .models import WHOISResult
 from .exceptions import WhoIsServerError, InvalidDomainError, DomainNotFound, WhoIsLookUpError
 from whois.exceptions import WhoisError
+from collections.abc import Mapping
 import re
 import whois
 from datetime import datetime
 import time
 
 DOMAIN_PATTERN = re.compile(
-            "^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$"
+            r"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$"
             )
 
 class WhoIsLookup:
-    def __init__(self, domain):
+    def __init__(self, domain: str):
         self.domain = domain
 
     def _validate_domain(self, domain: str) -> str:
+        if not isinstance(domain, str):
+            raise InvalidDomainError("Domain must be a string.")
         domain = domain.strip().lower()
         if not DOMAIN_PATTERN.fullmatch(domain):
             raise InvalidDomainError(
                 f"{domain} is not valid domain name"
             )
-        
+
         return domain
-        
+
     def _query(self, domain) -> object:
         try:
             return whois.whois(domain)
@@ -36,47 +39,48 @@ class WhoIsLookup:
         except Exception as e:
             raise WhoIsServerError(f"WHOIS query failed: {e}") from e
 
-    def _normalize_date(self, date: datetime | list[datetime] | None) -> str|None:
-        if not date: 
-            return None
-        if isinstance(date,list):
-            date = date[0]
-            if not date: 
-                return None
-        return date.strftime("%Y-%m-%d")
-    
-    def _normalize_single(self, value: str | list[str] | None) -> str|None:
-        if not value:
-            return None
-        if isinstance(value,list):
-            return value[0]
-        return value
-    
-    def _normalize_list(self, value: str | list[str] | None) -> list[str]:
-        if not value:
+    @staticmethod
+    def _normalize_date(value) -> str | None:
+        if isinstance(value, (list, tuple)):
+            value = next((item for item in value if item), None)
+        if isinstance(value, datetime):
+            return value.strftime("%Y-%m-%d")
+        return str(value) if value else None
+
+    @staticmethod
+    def _normalize_list(value) -> list[str]:
+        if value is None:
             return []
-        if isinstance(value,list):
-            return value
-        return [value]
+        values = value if isinstance(value, (list, tuple, set)) else [value]
+        return [str(item) for item in values if item]
 
-    def _parse(self,raw_info, timetaken) -> WHOISResult:
+    def _normalize_single(self, value) -> str | None:
+        return next(iter(self._normalize_list(value)), None)
+
+    def _parse(self, raw_info, timetaken: float) -> WHOISResult:
+        if not raw_info:
+            raise DomainNotFound(f"No WHOIS data returned for {self.domain}.")
+        def field(name):
+            if isinstance(raw_info, Mapping):
+                return raw_info.get(name)
+            return getattr(raw_info, name, None)
+
+        domain = self._normalize_single(field("domain_name"))
         return WHOISResult(
-            domain=raw_info.domain_name.lower(),
-            registrar=self._normalize_single(raw_info.registrar),
-            registrar_url=self._normalize_single(raw_info.registrar_url),
-            whois_server=self._normalize_single(raw_info.whois_server),
-
-            creation_date=self._normalize_date(raw_info.creation_date),
-            expiration_date=self._normalize_date(raw_info.expiration_date),
-            updated_date=self._normalize_date(raw_info.updated_date),
-
-            status=self._normalize_list(raw_info.status),
-            nameservers=self._normalize_list(raw_info.name_servers),
-            country=self._normalize_single(raw_info.country),
-            emails=self._normalize_list(raw_info.emails),
-            dnssec=self._normalize_single(raw_info.dnssec),
-            organization=self._normalize_single(raw_info.org),
-            timetaken=timetaken
+            domain=(domain or self.domain).lower(),
+            registrar=self._normalize_single(field("registrar")),
+            registrar_url=self._normalize_single(field("registrar_url")),
+            whois_server=self._normalize_single(field("whois_server")),
+            creation_date=self._normalize_date(field("creation_date")),
+            expiration_date=self._normalize_date(field("expiration_date")),
+            updated_date=self._normalize_date(field("updated_date")),
+            status=self._normalize_list(field("status")),
+            nameservers=self._normalize_list(field("name_servers")),
+            country=self._normalize_single(field("country")),
+            emails=self._normalize_list(field("emails")),
+            dnssec=self._normalize_single(field("dnssec")),
+            organization=self._normalize_single(field("org")),
+            timetaken=timetaken,
         )
 
     def lookup(self) -> WHOISResult:

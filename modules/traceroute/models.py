@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class ProbeInfo:
     ip_address: str | None
     latency: float | None
+    annotation: str | None = None
 
 
 @dataclass
