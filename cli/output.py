@@ -15,6 +15,7 @@ from modules.ping.models import PingResult
 from modules.traceroute.models import TracerouteResult
 from modules.password_utility.models import PasswordGenerationResult
 from modules.password_utility.models import PasswordStrengthResult
+from modules.reconnaissance.models import ReconResult
 
 
 
@@ -348,3 +349,56 @@ def display_password_strength(
     print(f"\nAnalysis time: {result.total_time * 1000:.3f} ms")
     print("Note: Strength and entropy are heuristic estimates.")
     print("------------------------------------------")
+
+def display_reconnaissance(result: ReconResult) -> None:
+
+    print("\n" + "=" * 65)
+    print("UNIFIED RECONNAISSANCE REPORT")
+    print("=" * 65)
+
+    print(f"Target       : {result.target}")
+    print(f"Hostname     : {result.hostname}")
+    print(f"Resolved IP  : {result.resolved_ip or 'Unavailable'}")
+    print(f"Total Tasks  : {result.total_tasks}")
+    print(f"Successful   : {result.successful_tasks}")
+    print(f"Failed       : {result.failed_tasks}")
+    print(f"Total Time   : {result.total_time:.3f} s")
+
+    print("\n" + "-" * 65)
+
+    print(f"{'Module':<28}{'Status':<15}{'Time (s)':>12}")
+
+    print("-" * 65)
+
+    for task in result.tasks:
+
+        status = "Success" if task.success else "Failed"
+
+        print(
+            f"{task.module:<28}"
+            f"{status:<15}"
+            f"{task.total_time:>12.3f}"
+        )
+
+    print("-" * 65)
+
+    failed_tasks = [
+        task for task in result.tasks
+        if not task.success
+    ]
+
+    if failed_tasks:
+
+        print("\nFailed Operations:")
+
+        for task in failed_tasks:
+
+            error = task.error or "Unknown error"
+
+            if len(error) > 150:
+                error = error[:147] + "..."
+
+            print(f"\n{task.module}:")
+            print(f"  {error}")
+
+    print("\n" + "=" * 65)

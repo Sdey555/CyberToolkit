@@ -10,6 +10,14 @@ def password_utility_menu() -> None:
     print("2. Analyze Password Strength")
     print("0. Back to Main Menu")
 
+def reconnaissance_menu() -> None:
+
+    print("\n===== Unified Reconnaissance =====")
+    print("1. Quick Reconnaissance")
+    print("2. Full Reconnaissance")
+    print("3. Custom Reconnaissance")
+    print("0. Back")
+
 def query_type_menu(options: Mapping[int, str]) -> int:
     print("=" * 40)
     print(f"CyberToolkit v{VERSION}".center(40))

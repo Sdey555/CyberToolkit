@@ -10,9 +10,10 @@ from modules.http_analyzer.models import HTTPResult
 from modules.ping.models import PingResult
 from modules.traceroute.models import TracerouteResult
 from modules.hash_utility.models import HashResult, HashVerificationResult
+from modules.reconnaissance.models import ReconConfig,ReconResult
 from cli import input as prompts
 from cli import output as display
-from cli.user_menu import query_type_menu, password_utility_menu
+from cli.user_menu import query_type_menu, password_utility_menu, reconnaissance_menu
 from core.exceptions import CoreException, InvalidOption
 from core.reporting import export_result, ReportError
 from modules.port_scanner.scanner import PortScanner
@@ -25,6 +26,7 @@ from modules.traceroute.traceroute import Traceroute
 from modules.hash_utility.hash_utility import HashUtility
 from modules.password_utility.generator import PasswordGenerator
 from modules.password_utility.strength_analyzer import PasswordStrengthAnalyzer
+from modules.reconnaissance.recon import Reconnaissance
 
 
 def handle_port_scan() -> ScanResult:
@@ -126,6 +128,40 @@ def handle_password_utility() -> None:
             case _:
                 raise InvalidOption("Invalid password utility option.")
 
+def handle_reconnaissance() -> ReconResult | None:
+
+    reconnaissance_menu()
+
+    option = input("Enter your choice: ")
+
+    match option:
+
+        case "0":
+            return None
+
+        case "1":
+            config = ReconConfig.quick()
+
+        case "2":
+            config = ReconConfig.full()
+
+        case "3":
+            config = prompts.get_custom_reconnaissance_config()
+
+        case _:
+            raise InvalidOption("Invalid reconnaissance option.")
+
+    target = prompts.get_reconnaissance_target()
+
+    recon = Reconnaissance(config)
+
+    print("\nRunning reconnaissance...")
+
+    result = recon.analyze(target)
+
+    display.display_reconnaissance(result)
+
+    return result
 
 @dataclass(frozen=True)
 class MenuEntry:
@@ -142,7 +178,8 @@ MODULES = {
     6: MenuEntry("Ping Utility", handle_ping),
     7: MenuEntry("Traceroute Utility", handle_traceroute),
     8: MenuEntry("Hash Utility", handle_hash),
-    10:MenuEntry("Password Utility", handle_password_utility)
+    10:MenuEntry("Password Utility", handle_password_utility),
+    11:MenuEntry("Unified Reconnaissance",handle_reconnaissance)
 }
 EXPORT_OPTION = 9
 

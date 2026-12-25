@@ -1,6 +1,7 @@
 from core.exceptions import InputError, InvalidOption
 from modules.hash_utility.hash_utility import HashUtility
 from modules.password_utility.models import PasswordConfig
+from modules.reconnaissance.models import ReconConfig
 from getpass import getpass
 
 
@@ -121,3 +122,28 @@ def get_password_generator_input() -> PasswordConfig:
 
 def get_password_strength_input() -> str:
     return getpass("Enter password to analyze: ")
+
+def get_reconnaissance_target() -> str:
+
+    return input("Enter target (hostname or URL): ").strip()
+
+
+def get_custom_reconnaissance_config() -> ReconConfig:
+
+    print("\nSelect reconnaissance modules:\n")
+
+    def select_module(name: str) -> bool:
+
+        return input(
+            f"Include {name}? [y/N]: "
+        ).strip().lower() in ("y", "yes")
+
+    return ReconConfig(
+        dns=select_module("DNS Lookup"),
+        whois=select_module("WHOIS Lookup"),
+        ssl=select_module("SSL Inspection"),
+        http=select_module("HTTP Header Analyzer"),
+        port_scan=select_module("Port Scanner"),
+        ping=select_module("Ping Utility"),
+        traceroute=select_module("Traceroute Utility")
+    )
