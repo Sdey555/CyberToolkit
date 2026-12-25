@@ -1,5 +1,6 @@
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Version](https://img.shields.io/badge/version-v1.7.0--dev-blue)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![Tests](https://github.com/Sdey555/CyberToolkit/actions/workflows/tests.yml/badge.svg)
+![Version](https://img.shields.io/badge/version-v1.7.0-blue)
 ![Status](https://img.shields.io/badge/status-Active-success)
 ![Purpose](https://img.shields.io/badge/Purpose-Educational-orange)
 
@@ -176,20 +177,62 @@ Features:
 
 MD5 and SHA-1 are provided only for legacy checksum compatibility. Fast hashes are not suitable for password storage.
 
+---
+
+### 🔒 Password Utility
+
+- Generate passwords using Python's cryptographically secure `secrets` module.
+- Configure length, count, uppercase, lowercase, digits and special characters.
+- Optionally exclude ambiguous characters.
+- Analyze password strength using length, character diversity, common passwords, sequences and repeated patterns.
+- Hidden password input for strength analysis.
+- Generated passwords and strength reports are excluded from JSON export.
+
+> Strength scores and theoretical entropy estimates are heuristics, not guarantees of resistance to password cracking.
+
+---
+
+### 🧭 Unified Reconnaissance
+
+Run existing networking modules concurrently against a single authorized target.
+
+| Module | Quick | Full | Custom |
+| --- | --- | --- | --- |
+| DNS Lookup | Yes | Yes | Optional |
+| WHOIS Lookup | Yes | Yes | Optional |
+| SSL Inspection | Yes | Yes | Optional |
+| HTTP Header Analyzer | Yes | Yes | Optional |
+| Port Scanner | No | Yes | Optional |
+| Ping | No | Yes | Optional |
+| Traceroute | No | Yes | Optional |
+
+- Concurrent task execution with `ThreadPoolExecutor`.
+- Partial failure handling for module-specific errors.
+- Per-task timing, execution status and consolidated results.
+- Structured JSON export including individual module results.
+
+> Full mode uses common-port scanning. Initial address resolution is IPv4-only; SSL inspection uses its default port even when the HTTP URL specifies a custom port. Successful execution does not necessarily imply reachability or a passed security check. Use active probes only on authorized targets.
+
+---
+
 ### 📄 JSON Export
 
-After any successful module operation, choose **9. Export last result (JSON)** and enter a new file path. Export includes the module name, toolkit version and structured result. Existing files are not overwritten. Reports can contain hostnames, file paths, network metadata, WHOIS data and HTTP headers; review before sharing. Plaintext hash input and HTTP cookie values are not included.
+After a reportable module operation, choose **9. Export last result (JSON)** and enter a new file path. Export includes the module name, toolkit version and structured result. Existing files are not overwritten. Reports can contain hostnames, file paths, network metadata, WHOIS data and HTTP headers; review before sharing. Plaintext hash input and HTTP cookie values are not included. Password utility operations are not exported and do not replace the last reportable result.
 
 ---
 
 ## 📂 Project Structure
+
+Selected files and directories (package initializers and some implementation files omitted).
 
 ```text
 CyberToolkit/
 │
 ├── core/
 │   ├── controller.py
-│   └── exceptions.py
+│   ├── exceptions.py
+│   ├── reporting.py
+│   └── version.py
 │
 ├── cli/
 │   ├── input.py
@@ -234,13 +277,23 @@ CyberToolkit/
 │   │   ├── traceroute.py
 │   │   ├── models.py
 │   │   └── exceptions.py
-│   └── hash_utility/
-│       ├── hash_utility.py
+│   ├── hash_utility/
+│   │   ├── hash_utility.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   ├── password_utility/
+│   │   ├── generator.py
+│   │   ├── strength_analyzer.py
+│   │   ├── models.py
+│   │   └── exceptions.py
+│   └── reconnaissance/
 │       ├── models.py
 │       └── exceptions.py
 │
 ├── tests/
-│   └── test_modules.py
+│   ├── test_modules.py
+│   ├── test_password_utility.py
+│   └── test_recon.py
 ├── .github/workflows/tests.yml
 ├── assets/
 │
@@ -259,7 +312,7 @@ CyberToolkit/
 - `modules/`: independent logic, semantic validation, typed data models and module-specific errors derived from `CoreException`.
 - `core/reporting.py`: optional JSON serialization without printing or network activity.
 
-This separation keeps the backend reusable for a future GUI. Modules do not prompt for input or print results.
+This separation keeps the backend reusable for a future Textual TUI and later GUI. Modules do not prompt for input or print results.
 
 ---
 
@@ -273,7 +326,7 @@ This separation keeps the backend reusable for a future GUI. Modules do not prom
 
 ### Platform Support
 
-- Windows: tested through v1.6.
+- Windows: manually tested through v1.7.0 development.
 - Linux: Ping and Traceroute implementations are included and parser tests cover representative Linux output; native runtime verification is pending. The `ping` and `traceroute` commands must be installed.
 - macOS: not currently supported by the Ping and Traceroute modules.
 
@@ -329,10 +382,10 @@ python main.py
 Run the standard-library test suite after installing dependencies:
 
 ```bash
-python -m unittest discover -v
+python -m unittest discover -s tests -v
 ```
 
-Tests cover all eight modules, invalid input recovery, repeat scans, JSON export, and representative Windows/Linux parser fixtures. Network-dependent operations are mocked or tested on loopback; no third-party host is scanned by the tests. A GitHub Actions workflow is configured for Python 3.11 on Windows and Ubuntu. Native Windows/Fedora Ping and Traceroute checks remain manual.
+The suite contains 62 automated tests covering all ten modules, invalid input recovery, repeat scans, JSON export, password utilities, reconnaissance orchestration and representative Windows/Linux parser fixtures. Network-dependent operations are mocked or tested on loopback; no third-party host is scanned by the tests. All 62 tests passed locally on Windows, and GitHub Actions passed for the reconnaissance merge. The workflow targets Windows and Ubuntu with Python 3.11 and 3.12. Native Fedora runtime verification remains pending.
 
 ---
 
@@ -361,7 +414,7 @@ Tests cover all eight modules, invalid input recovery, repeat scans, JSON export
 ![SSL Inspection](assets/ssl_inspect1.png)
 ![](assets/ssl_inspect2.png)
 
-### HTTP Header Analyzer, Ping and Traceroute
+### Newer Modules
 
 Existing screenshots are from earlier versions; updated screenshots for the newest modules will be added later.
 
@@ -382,6 +435,8 @@ Existing screenshots are from earlier versions; updated screenshots for the newe
 - `concurrent.futures`
 - `dataclasses`
 - `hashlib` and `hmac`
+- `secrets`, `string` and `getpass`
+- `unittest.mock`
 - `json` and `unittest`
 - Object-Oriented Programming (OOP)
 - Git & GitHub
@@ -425,13 +480,14 @@ This project is helping me learn:
 - Hash Generation and Verification
 - JSON Export
 - Automated Regression Tests
+- Password Generation and Strength Analysis
+- Unified Reconnaissance
 
 ### Planned
 
-- 🔜 Password Generation and Strength Analysis
-- 🔜 Unified Reconnaissance
-- 🔜 Native Linux Runtime Verification
-- 🔜 GUI
+- 🔜 v1.8.0: Final CLI polish, native Fedora testing and project rebranding
+- 🔜 v2.0.0: Interactive Textual TUI (retain the CLI)
+- 🔜 Future desktop GUI
 - 🔜 Custom Parallel Traceroute Engine (future release)
 
 ---
