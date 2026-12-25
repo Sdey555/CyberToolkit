@@ -53,7 +53,7 @@ class InputTests(unittest.TestCase):
         with patch("builtins.input", side_effect=["abc", "99", "1", "localhost", "6", "8", "99", "9", "0"]):
             with redirect_stdout(io.StringIO()) as output:
                 core_handler()
-        self.assertEqual(len(MODULES), 9)
+        self.assertEqual(len(MODULES), 10)
         self.assertGreaterEqual(output.getvalue().count("Error:"), 5)
         self.assertIn("Exiting", output.getvalue())
 
